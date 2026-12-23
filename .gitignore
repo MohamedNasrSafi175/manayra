@@ -47,5 +47,6 @@ app.*.map.json
 # Widget Preview related
 .widget_preview/
 
-# Built APK binaries (distributed via GitHub Releases)
+# Built APK binaries (include only releases/manayra.apk)
 *.apk
+!releases/manayra.apk

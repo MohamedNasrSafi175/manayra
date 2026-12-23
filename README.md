@@ -12,9 +12,9 @@ A simple bilingual tribute mobile app for the late Egyptian icon **Mohamed Mouni
 - **اللغة والثيم | Language & Theme:** تبديل فوري بين **العربية (`RTL`)** و**الإنجليزية (`LTR`)**، وبين **الوضع الداكن والفاتح**.
 
 ## تحميل التطبيق | Download APK
-يمكنك تحميل ملف `manayra.apk` مباشرة من قسم **Releases** في هذا المستودع.
+يمكنك تحميل ملف [`releases/manayra.apk`](releases/manayra.apk) مباشرة من داخل هذا المستودع.
 
-You can download `manayra.apk` directly from the **Releases** section of this repository.
+You can download [`releases/manayra.apk`](releases/manayra.apk) directly from this repository.
 
 ## التشغيل والبناء | Run & Build
 ```bash
