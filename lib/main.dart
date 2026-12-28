@@ -41,7 +41,7 @@ class _ManayraAppState extends State<ManayraApp> {
     final bool isDark = _themeMode == ThemeMode.dark;
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: _isArabic ? 'منايره' : 'Manayra',
+      title: _isArabic ? 'ويري' : 'Weiri',
       themeMode: _themeMode,
       themeAnimationDuration: const Duration(milliseconds: 280),
       themeAnimationCurve: Curves.easeOutCubic,
@@ -330,8 +330,8 @@ class _ManayraHomePageState extends State<ManayraHomePage> {
                           children: <Widget>[
                             Text(
                               ar
-                                  ? 'منايره — محمد منير'
-                                  : 'Manayra — Mohamed Mounir',
+                                  ? 'ويري — محمد منير'
+                                  : 'Weiri — Mohamed Mounir',
                               style: Theme.of(sheetContext)
                                   .textTheme
                                   .titleMedium
@@ -397,7 +397,7 @@ class _ManayraHomePageState extends State<ManayraHomePage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Text(
-                    ar ? 'منايره' : 'Manayra',
+                    ar ? 'ويري' : 'Weiri',
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       fontSize: 18,
@@ -1194,17 +1194,18 @@ class _AlbumsTabState extends State<_AlbumsTab> {
                 children: <Widget>[
                   Text(
                     ar
-                        ? '${kMounirAlbums.length} ألبوم ومجموعة • $totalSongsCount أغنية'
-                        : '${kMounirAlbums.length} albums & collections • $totalSongsCount songs',
+                        ? '${kMounirAlbums.length} ألبوم ومجموعة • $totalSongsCount أغنية (1977–2025)'
+                        : '${kMounirAlbums.length} albums & sets • $totalSongsCount songs (1977–2025)',
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: colors.onSurfaceVariant,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                   Text(
-                    ar ? 'اضغط لعرض الأغاني' : 'Tap to expand',
+                    ar ? 'بالترتيب الزمني' : 'Chronological',
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: colors.primary,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ],

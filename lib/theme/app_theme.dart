@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Custom realistic visual tokens tailored to Manayra (منايره).
+/// Custom realistic visual tokens tailored to Weiri (ويري).
 ///
 /// Dark theme ("ليالي النيل / Nile Night"): deep obsidian-basalt surfaces,
 /// warm burnished lantern gold, moonlit Nile slate-teal, and subtle Nubian clay.

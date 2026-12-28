@@ -150,6 +150,7 @@ class LifeMilestone {
 }
 
 const List<MounirAlbum> kMounirAlbums = <MounirAlbum>[
+  // 1977
   MounirAlbum(
     id: 'alemony_eneeki',
     titleAr: 'علموني عنيكي',
@@ -178,11 +179,104 @@ const List<MounirAlbum> kMounirAlbums = <MounirAlbum>[
       ),
       MounirSong(
         id: 'alemony_eneeki_4',
+        titleAr: 'يا صبية',
+        titleEn: 'Ya Sabeya',
+      ),
+      MounirSong(
+        id: 'alemony_eneeki_5',
         titleAr: 'قول للغريب',
         titleEn: 'Oul Lel Ghareeb',
       ),
+      MounirSong(
+        id: 'alemony_eneeki_6',
+        titleAr: 'في عينيكي غربة',
+        titleEn: 'Fi Enaiki Ghorba',
+      ),
+      MounirSong(
+        id: 'alemony_eneeki_7',
+        titleAr: 'يا عذاب نفسي',
+        titleEn: 'Ya Azab Nafsy',
+      ),
+      MounirSong(
+        id: 'alemony_eneeki_8',
+        titleAr: 'إيه يا بلاد يا غريبة',
+        titleEn: 'Eh Ya Blad Ya Ghareeba',
+      ),
+      MounirSong(
+        id: 'alemony_eneeki_9',
+        titleAr: 'ياماه',
+        titleEn: 'Yammah',
+      ),
+      MounirSong(
+        id: 'alemony_eneeki_10',
+        titleAr: 'الرزق على الله',
+        titleEn: 'El Rezq Ala Allah',
+      ),
     ],
   ),
+
+  // 1978
+  MounirAlbum(
+    id: 'bnetweled',
+    titleAr: 'بنتولد',
+    titleEn: 'Bnetweled (We Are Born)',
+    year: '1978',
+    era: SongEra.classic,
+    songs: <MounirSong>[
+      MounirSong(
+        id: 'bnetweled_1',
+        titleAr: 'بنتولد',
+        titleEn: 'Bnetweled',
+      ),
+      MounirSong(
+        id: 'bnetweled_2',
+        titleAr: 'أكلم القمر',
+        titleEn: 'Akalem El Amar',
+      ),
+      MounirSong(
+        id: 'bnetweled_3',
+        titleAr: 'عروسة النيل',
+        titleEn: 'Arouset El Nile',
+      ),
+      MounirSong(
+        id: 'bnetweled_4',
+        titleAr: 'غريبة',
+        titleEn: 'Ghareeba',
+      ),
+      MounirSong(
+        id: 'bnetweled_5',
+        titleAr: 'سيلي',
+        titleEn: 'Seely',
+      ),
+      MounirSong(
+        id: 'bnetweled_6',
+        titleAr: 'سؤال',
+        titleEn: 'Soaal',
+      ),
+      MounirSong(
+        id: 'bnetweled_7',
+        titleAr: 'بافتح زرار قميصي',
+        titleEn: 'Baftah Zorar Ameesy',
+      ),
+      MounirSong(
+        id: 'bnetweled_8',
+        titleAr: 'حلّي ضفايرك',
+        titleEn: 'Hally Dafayrek',
+      ),
+      MounirSong(
+        id: 'bnetweled_9',
+        titleAr: 'سهيرة ليالي',
+        titleEn: 'Saheera Layaly',
+      ),
+      MounirSong(
+        id: 'bnetweled_10',
+        titleAr: 'مدي إيدك',
+        titleEn: 'Meddy Eedek',
+      ),
+    ],
+  ),
+
+  // 1981
   MounirAlbum(
     id: 'shababeek',
     titleAr: 'شبابيك',
@@ -231,8 +325,49 @@ const List<MounirAlbum> kMounirAlbums = <MounirAlbum>[
         titleAr: 'ع المدينة',
         titleEn: 'Al-Madina',
       ),
+      MounirSong(
+        id: 'shababeek_8',
+        titleAr: 'الكون كله بيدور',
+        titleEn: 'El Koun Kolo Beydour',
+      ),
     ],
   ),
+
+  // 1982
+  MounirAlbum(
+    id: 'hadootah_masreya_ost',
+    titleAr: 'حدوتة مصرية (فيلم)',
+    titleEn: 'Hadootah Masreya (Film Soundtrack)',
+    year: '1982',
+    era: SongEra.classic,
+    isCollection: true,
+    songs: <MounirSong>[
+      MounirSong(
+        id: 'single_1',
+        titleAr: 'حدوتة مصرية',
+        titleEn: 'Hadootah Masreya',
+        youtubeId: 'o_1rOmtuK7k',
+        channel: 'Mohamed Mounir Official',
+        yearOverride: '1982',
+        noteAr: 'فيلم حدوتة مصرية (1982)',
+        noteEn: 'An Egyptian Story Film (1982)',
+      ),
+      MounirSong(
+        id: 'hadootah_2',
+        titleAr: 'المريلة الكحلي',
+        titleEn: 'El Mareela El Kohly',
+        yearOverride: '1982',
+      ),
+      MounirSong(
+        id: 'hadootah_3',
+        titleAr: 'إزاي تحبي',
+        titleEn: 'Ezzay Tehebby',
+        yearOverride: '1982',
+      ),
+    ],
+  ),
+
+  // 1983
   MounirAlbum(
     id: 'etkalemy',
     titleAr: 'اتكلمي',
@@ -247,8 +382,55 @@ const List<MounirAlbum> kMounirAlbums = <MounirAlbum>[
         youtubeId: 'NS7OTtgJxXQ',
         channel: 'Sonar Slam!',
       ),
+      MounirSong(
+        id: 'etkalemy_2',
+        titleAr: 'الطريق',
+        titleEn: 'El Tareeq',
+      ),
+      MounirSong(
+        id: 'etkalemy_3',
+        titleAr: 'يا ليلة عودي تاني',
+        titleEn: 'Ya Leila Oudy Tany',
+      ),
+      MounirSong(
+        id: 'etkalemy_4',
+        titleAr: 'عقد الفل والياسمين',
+        titleEn: 'Oqd El Fol Wel Yasmeen',
+      ),
+      MounirSong(
+        id: 'etkalemy_5',
+        titleAr: 'باعتب عليكي',
+        titleEn: 'Baateb Aleiky',
+      ),
+      MounirSong(
+        id: 'etkalemy_6',
+        titleAr: 'قمر الرحيل',
+        titleEn: 'Amar El Raheel',
+      ),
+      MounirSong(
+        id: 'etkalemy_7',
+        titleAr: 'أم الضفاير',
+        titleEn: 'Om El Dafayer',
+      ),
+      MounirSong(
+        id: 'etkalemy_8',
+        titleAr: 'الحقيقة والميلاد',
+        titleEn: 'El Haqeeqa Wel Meelad',
+      ),
+      MounirSong(
+        id: 'etkalemy_9',
+        titleAr: 'الأوتار',
+        titleEn: 'El Awtar',
+      ),
+      MounirSong(
+        id: 'etkalemy_10',
+        titleAr: 'هيلا هيلا',
+        titleEn: 'Heila Heila',
+      ),
     ],
   ),
+
+  // 1986
   MounirAlbum(
     id: 'bareea',
     titleAr: 'بريء',
@@ -263,8 +445,45 @@ const List<MounirAlbum> kMounirAlbums = <MounirAlbum>[
         youtubeId: 'tITOH7A-LW0',
         channel: 'Sonar Slam!',
       ),
+      MounirSong(
+        id: 'bareea_2',
+        titleAr: 'عطشان',
+        titleEn: 'Atshan',
+      ),
+      MounirSong(
+        id: 'bareea_3',
+        titleAr: 'الجيرة والعشرة',
+        titleEn: 'El Geera Wel Eshra',
+      ),
+      MounirSong(
+        id: 'bareea_4',
+        titleAr: 'الحياة للحياة',
+        titleEn: 'El Hayah Lel Hayah',
+      ),
+      MounirSong(
+        id: 'bareea_5',
+        titleAr: 'القدس',
+        titleEn: 'El Qods',
+      ),
+      MounirSong(
+        id: 'bareea_6',
+        titleAr: 'شبك',
+        titleEn: 'Shabak',
+      ),
+      MounirSong(
+        id: 'bareea_7',
+        titleAr: 'يا غربتي',
+        titleEn: 'Ya Ghorbaty',
+      ),
+      MounirSong(
+        id: 'bareea_8',
+        titleAr: 'يا مراكبي',
+        titleEn: 'Ya Marakby',
+      ),
     ],
   ),
+
+  // 1987
   MounirAlbum(
     id: 'west_el_dayra',
     titleAr: 'وسط الدايرة',
@@ -279,8 +498,84 @@ const List<MounirAlbum> kMounirAlbums = <MounirAlbum>[
         youtubeId: 'LBiXwwxy6fs',
         channel: 'Sonar Slam!',
       ),
+      MounirSong(
+        id: 'west_el_dayra_2',
+        titleAr: 'أتحدى لياليك',
+        titleEn: 'Atahadda Layaleek',
+      ),
+      MounirSong(
+        id: 'west_el_dayra_3',
+        titleAr: 'حتى حتى',
+        titleEn: 'Hatta Hatta',
+      ),
+      MounirSong(
+        id: 'west_el_dayra_4',
+        titleAr: 'حكمت الأقدار',
+        titleEn: 'Hakamat El Aqdar',
+      ),
+      MounirSong(
+        id: 'west_el_dayra_5',
+        titleAr: 'الناس نامت',
+        titleEn: 'El Nas Namet',
+      ),
+      MounirSong(
+        id: 'west_el_dayra_6',
+        titleAr: 'صفصافة',
+        titleEn: 'Safsafa',
+      ),
+      MounirSong(
+        id: 'west_el_dayra_7',
+        titleAr: 'عشقك ندى',
+        titleEn: 'Eshqek Nada',
+      ),
+      MounirSong(
+        id: 'west_el_dayra_8',
+        titleAr: 'ووه بابا',
+        titleEn: 'Woh Baba',
+      ),
     ],
   ),
+
+  // 1988
+  MounirAlbum(
+    id: 'el_malek_1988',
+    titleAr: 'الملك هو الملك / مقدرش',
+    titleEn: 'El Malek Howa El Malek / Ma\'darsh',
+    year: '1988',
+    era: SongEra.classic,
+    isCollection: true,
+    songs: <MounirSong>[
+      MounirSong(
+        id: 'malek_1',
+        titleAr: 'الملك هو الملك',
+        titleEn: 'El Malek Howa El Malek',
+        noteAr: 'مسرحية الملك هو الملك (1988)',
+        noteEn: 'El Malek Howa El Malek Play (1988)',
+      ),
+      MounirSong(
+        id: 'malek_2',
+        titleAr: 'علي عليوة',
+        titleEn: 'Ali Elewa',
+      ),
+      MounirSong(
+        id: 'malek_3',
+        titleAr: 'حادي بادي',
+        titleEn: 'Hady Bady',
+      ),
+      MounirSong(
+        id: 'malek_4',
+        titleAr: 'السبوع',
+        titleEn: 'El Seboua',
+      ),
+      MounirSong(
+        id: 'malek_5',
+        titleAr: 'مقدرش',
+        titleEn: 'Ma\'darsh',
+      ),
+    ],
+  ),
+
+  // 1989
   MounirAlbum(
     id: 'shokolata',
     titleAr: 'شوكولاتة',
@@ -295,8 +590,45 @@ const List<MounirAlbum> kMounirAlbums = <MounirAlbum>[
         youtubeId: 'pdCvNrNC_Uw',
         channel: 'King Mounir Lovers',
       ),
+      MounirSong(
+        id: 'shokolata_2',
+        titleAr: 'برة الشبابيك',
+        titleEn: 'Barra El Shababeek',
+      ),
+      MounirSong(
+        id: 'shokolata_3',
+        titleAr: 'العمارة',
+        titleEn: 'El Emara',
+      ),
+      MounirSong(
+        id: 'shokolata_4',
+        titleAr: 'مش جريء',
+        titleEn: 'Mesh Garee\'',
+      ),
+      MounirSong(
+        id: 'shokolata_5',
+        titleAr: 'شمس المغيب',
+        titleEn: 'Shams El Magheeb',
+      ),
+      MounirSong(
+        id: 'shokolata_6',
+        titleAr: 'كل الحاجات',
+        titleEn: 'Kol El Hagat',
+      ),
+      MounirSong(
+        id: 'shokolata_7',
+        titleAr: 'مزامير',
+        titleEn: 'Mazameer',
+      ),
+      MounirSong(
+        id: 'shokolata_8',
+        titleAr: 'يا طير',
+        titleEn: 'Ya Teer',
+      ),
     ],
   ),
+
+  // 1990
   MounirAlbum(
     id: 'ya_eskenderia',
     titleAr: 'يا إسكندرية',
@@ -316,8 +648,39 @@ const List<MounirAlbum> kMounirAlbums = <MounirAlbum>[
         titleAr: 'كُدوده',
         titleEn: 'Kododa',
       ),
+      MounirSong(
+        id: 'ya_eskenderia_3',
+        titleAr: 'طيور بلا أجنحة',
+        titleEn: 'Toyour Bela Agneha',
+      ),
     ],
   ),
+
+  // 1991
+  MounirAlbum(
+    id: 'meshwar_asamina',
+    titleAr: 'مشوار / أسامينا',
+    titleEn: 'Meshwar & Asamina',
+    year: '1991',
+    era: SongEra.nineties,
+    isCollection: true,
+    songs: <MounirSong>[
+      MounirSong(
+        id: 'meshwar_1',
+        titleAr: 'مشوار',
+        titleEn: 'Meshwar',
+        noteAr: 'إعادة توزيع لأعمال سابقة (1991)',
+        noteEn: 'Re-arranged Classics (1991)',
+      ),
+      MounirSong(
+        id: 'meshwar_2',
+        titleAr: 'أسامينا',
+        titleEn: 'Asamina',
+      ),
+    ],
+  ),
+
+  // 1992
   MounirAlbum(
     id: 'el_tool_wel_loon',
     titleAr: 'الطول واللون والحرية',
@@ -354,8 +717,25 @@ const List<MounirAlbum> kMounirAlbums = <MounirAlbum>[
         titleAr: 'نانا',
         titleEn: 'Nana',
       ),
+      MounirSong(
+        id: 'el_tool_6',
+        titleAr: 'جدو',
+        titleEn: 'Geddo',
+      ),
+      MounirSong(
+        id: 'el_tool_7',
+        titleAr: 'عصفور',
+        titleEn: 'Asfour',
+      ),
+      MounirSong(
+        id: 'el_tool_8',
+        titleAr: 'هيا',
+        titleEn: 'Heya',
+      ),
     ],
   ),
+
+  // 1994
   MounirAlbum(
     id: 'eftah_albak',
     titleAr: 'افتح قلبك',
@@ -370,8 +750,45 @@ const List<MounirAlbum> kMounirAlbums = <MounirAlbum>[
         youtubeId: 'lzUJSLeBo3s',
         channel: 'King Mounir Lovers',
       ),
+      MounirSong(
+        id: 'eftah_albak_2',
+        titleAr: 'لو بطلنا نحلم',
+        titleEn: 'Law Battalna Nehlam',
+      ),
+      MounirSong(
+        id: 'eftah_albak_3',
+        titleAr: 'يابا يابا',
+        titleEn: 'Yaba Yaba',
+      ),
+      MounirSong(
+        id: 'eftah_albak_4',
+        titleAr: 'يا هل ترى',
+        titleEn: 'Ya Hal Tara',
+      ),
+      MounirSong(
+        id: 'eftah_albak_5',
+        titleAr: 'جنني طول البعاد',
+        titleEn: 'Gannenny Toul El Boad',
+      ),
+      MounirSong(
+        id: 'eftah_albak_6',
+        titleAr: 'ساح يا بداح',
+        titleEn: 'Sah Ya Baddah',
+      ),
+      MounirSong(
+        id: 'eftah_albak_7',
+        titleAr: 'عينيكي تحت القمر',
+        titleEn: 'Enaiki Taht El Amar',
+      ),
+      MounirSong(
+        id: 'eftah_albak_8',
+        titleAr: 'قلب الوطن مجروح',
+        titleEn: 'Alb El Watan Magrouh',
+      ),
     ],
   ),
+
+  // 1995
   MounirAlbum(
     id: 'momken',
     titleAr: 'ممكن',
@@ -401,8 +818,30 @@ const List<MounirAlbum> kMounirAlbums = <MounirAlbum>[
         titleAr: 'الليلة ديا',
         titleEn: 'El Leila Deya',
       ),
+      MounirSong(
+        id: 'momken_5',
+        titleAr: 'نظرة واحدة',
+        titleEn: 'Nazra Wahda',
+      ),
+      MounirSong(
+        id: 'momken_6',
+        titleAr: 'برج حمام',
+        titleEn: 'Borg Hamam',
+      ),
+      MounirSong(
+        id: 'momken_7',
+        titleAr: 'يا بنت ياللي',
+        titleEn: 'Ya Bent Yally',
+      ),
+      MounirSong(
+        id: 'momken_8',
+        titleAr: 'أجمل حكاية',
+        titleEn: 'Agmal Hekaya',
+      ),
     ],
   ),
+
+  // 1996
   MounirAlbum(
     id: 'men_awel_lamsa',
     titleAr: 'من أول لمسة',
@@ -432,8 +871,147 @@ const List<MounirAlbum> kMounirAlbums = <MounirAlbum>[
         titleAr: 'قبل ما تحلم',
         titleEn: 'Abl Ma Tehlam',
       ),
+      MounirSong(
+        id: 'men_awel_5',
+        titleAr: 'بالحظ والصدف',
+        titleEn: 'Bel Haz Wel Sodaf',
+      ),
+      MounirSong(
+        id: 'men_awel_6',
+        titleAr: 'يا حبيبي عودلي تاني',
+        titleEn: 'Ya Habibi Oudy Tany',
+      ),
+      MounirSong(
+        id: 'men_awel_7',
+        titleAr: 'يا أنا',
+        titleEn: 'Ya Ana',
+      ),
+      MounirSong(
+        id: 'men_awel_8',
+        titleAr: 'قلبك الشاطر',
+        titleEn: 'Albak El Shater',
+      ),
+      MounirSong(
+        id: 'men_awel_9',
+        titleAr: 'سر الحياة',
+        titleEn: 'Ser El Hayah',
+      ),
     ],
   ),
+
+  // 1997
+  MounirAlbum(
+    id: 'al_maseer_ost',
+    titleAr: 'المصير (فيلم)',
+    titleEn: 'Al-Maseer / Destiny (Soundtrack)',
+    year: '1997',
+    era: SongEra.nineties,
+    isCollection: true,
+    songs: <MounirSong>[
+      MounirSong(
+        id: 'single_2',
+        titleAr: 'علي صوتك بالغنا',
+        titleEn: 'Ali Sotak Bel Ghena',
+        youtubeId: 'jhZf9hjE5DQ',
+        channel: 'Moniren',
+        yearOverride: '1997',
+        noteAr: 'فيلم المصير (1997)',
+        noteEn: 'Destiny Film (1997)',
+      ),
+    ],
+  ),
+
+  // 1998
+  MounirAlbum(
+    id: 'habebty_bakkar_1998',
+    titleAr: 'حبيبتي وبكار (مسلسلات)',
+    titleEn: 'Habebty & Bakkar (TV Themes)',
+    year: '1998',
+    era: SongEra.nineties,
+    isCollection: true,
+    songs: <MounirSong>[
+      MounirSong(
+        id: 'single_3',
+        titleAr: 'بكار',
+        titleEn: 'Bakkar',
+        youtubeId: 'Eghm22Vy6PE',
+        channel: 'National Media Authority',
+        yearOverride: '1998',
+        noteAr: 'تتر مسلسل بكار (1998)',
+        noteEn: 'Bakkar TV Series Theme (1998)',
+      ),
+      MounirSong(
+        id: 'habebty_1',
+        titleAr: 'حبيبتي',
+        titleEn: 'Habebty',
+        noteAr: 'مسلسل جمهورية زفتى (1998)',
+        noteEn: 'Gomhoreyat Zefta TV Series (1998)',
+      ),
+    ],
+  ),
+
+  // 1999
+  MounirAlbum(
+    id: 'el_farha',
+    titleAr: 'الفرحة',
+    titleEn: 'El Farha (The Joy)',
+    year: '1999',
+    era: SongEra.nineties,
+    songs: <MounirSong>[
+      MounirSong(
+        id: 'farha_1',
+        titleAr: 'الفرحة',
+        titleEn: 'El Farha',
+      ),
+      MounirSong(
+        id: 'farha_2',
+        titleAr: 'الفرصة',
+        titleEn: 'El Forsa',
+      ),
+      MounirSong(
+        id: 'farha_3',
+        titleAr: 'أم الخدود',
+        titleEn: 'Om El Khodoud',
+      ),
+      MounirSong(
+        id: 'farha_4',
+        titleAr: 'أنتي',
+        titleEn: 'Enty',
+      ),
+      MounirSong(
+        id: 'farha_5',
+        titleAr: 'بقينا لبعض',
+        titleEn: 'Ba\'eena Le Baad',
+      ),
+      MounirSong(
+        id: 'farha_6',
+        titleAr: 'حاضر',
+        titleEn: 'Hader',
+      ),
+      MounirSong(
+        id: 'farha_7',
+        titleAr: 'سيه سيه',
+        titleEn: 'Seya Seya',
+      ),
+      MounirSong(
+        id: 'farha_8',
+        titleAr: 'عنقود العنب',
+        titleEn: 'Anqoud El Enab',
+      ),
+      MounirSong(
+        id: 'farha_9',
+        titleAr: 'فين الحقيقة',
+        titleEn: 'Feen El Haqeeqa',
+      ),
+      MounirSong(
+        id: 'farha_10',
+        titleAr: 'يا لا للي',
+        titleEn: 'Ya La Lally',
+      ),
+    ],
+  ),
+
+  // 2000
   MounirAlbum(
     id: 'fi_eshg_el_banat',
     titleAr: 'في عشق البنات',
@@ -453,8 +1031,50 @@ const List<MounirAlbum> kMounirAlbums = <MounirAlbum>[
         titleAr: 'واشري',
         titleEn: 'Washri',
       ),
+      MounirSong(
+        id: 'fi_eshg_3',
+        titleAr: 'أنا بعشق البحر',
+        titleEn: 'Ana Ba\'sha\' El Bahr',
+      ),
+      MounirSong(
+        id: 'fi_eshg_4',
+        titleAr: 'خايف',
+        titleEn: 'Khayef',
+      ),
+      MounirSong(
+        id: 'fi_eshg_5',
+        titleAr: 'دور على الناس',
+        titleEn: 'Dawwar Ala El Nas',
+      ),
+      MounirSong(
+        id: 'fi_eshg_6',
+        titleAr: 'ربك لما يريد',
+        titleEn: 'Rabbak Lamma Yereed',
+      ),
+      MounirSong(
+        id: 'fi_eshg_7',
+        titleAr: 'سيدي',
+        titleEn: 'Seedy',
+      ),
+      MounirSong(
+        id: 'fi_eshg_8',
+        titleAr: 'طلب السماح',
+        titleEn: 'Talab El Samah',
+      ),
+      MounirSong(
+        id: 'fi_eshg_9',
+        titleAr: 'هون يا ليل',
+        titleEn: 'Hawwen Ya Leil',
+      ),
+      MounirSong(
+        id: 'fi_eshg_10',
+        titleAr: 'يا طير يا طاير',
+        titleEn: 'Ya Teer Ya Tayer',
+      ),
     ],
   ),
+
+  // 2001
   MounirAlbum(
     id: 'ana_alby_masaken',
     titleAr: 'أنا قلبي مساكن شعبية',
@@ -483,8 +1103,45 @@ const List<MounirAlbum> kMounirAlbums = <MounirAlbum>[
         youtubeId: 'lW_avqFfN-o',
         channel: 'Free Music',
       ),
+      MounirSong(
+        id: 'masaken_4',
+        titleAr: 'اخرج من البيبان',
+        titleEn: 'Okhrog Men El Biban',
+      ),
+      MounirSong(
+        id: 'masaken_5',
+        titleAr: 'النواصي',
+        titleEn: 'El Nawasy',
+      ),
+      MounirSong(
+        id: 'masaken_6',
+        titleAr: 'بتبعديني',
+        titleEn: 'Beteb\'edeeny',
+      ),
+      MounirSong(
+        id: 'masaken_7',
+        titleAr: 'حكايتي مع الزمان',
+        titleEn: 'Hekayty Ma\'a El Zaman',
+      ),
+      MounirSong(
+        id: 'masaken_8',
+        titleAr: 'شيء من بعيد',
+        titleEn: 'Shei\' Men Ba\'eed',
+      ),
+      MounirSong(
+        id: 'masaken_9',
+        titleAr: 'عينيك حلوين',
+        titleEn: 'Enaik Helween',
+      ),
+      MounirSong(
+        id: 'masaken_10',
+        titleAr: 'في دايرة الرحلة',
+        titleEn: 'Fi Dayret El Rehla',
+      ),
     ],
   ),
+
+  // 2002
   MounirAlbum(
     id: 'el_ard_el_salam',
     titleAr: 'الأرض... السلام',
@@ -499,8 +1156,35 @@ const List<MounirAlbum> kMounirAlbums = <MounirAlbum>[
         youtubeId: 'q4CStLlEqa0',
         channel: 'Mazzika',
       ),
+      MounirSong(
+        id: 'el_ard_2',
+        titleAr: 'أبشروا يا شباب',
+        titleEn: 'Absherou Ya Shabab',
+      ),
+      MounirSong(
+        id: 'el_ard_3',
+        titleAr: 'أشرق البدر',
+        titleEn: 'Ashraqa El Badr',
+      ),
+      MounirSong(
+        id: 'el_ard_4',
+        titleAr: 'صلاة في سري وجهري',
+        titleEn: 'Salah Fi Serry We Gahry',
+      ),
+      MounirSong(
+        id: 'el_ard_5',
+        titleAr: 'صلاة الله يا مولاي',
+        titleEn: 'Salat Allah Ya Mawlay',
+      ),
+      MounirSong(
+        id: 'el_ard_6',
+        titleAr: 'صلي يا واهب الصفا',
+        titleEn: 'Sally Ya Waheb El Safa',
+      ),
     ],
   ),
+
+  // 2003
   MounirAlbum(
     id: 'ahmar_shafayef',
     titleAr: 'أحمر شفايف',
@@ -515,8 +1199,55 @@ const List<MounirAlbum> kMounirAlbums = <MounirAlbum>[
         youtubeId: '-gn2mo7t5hM',
         channel: 'Mohamed Mounir Official',
       ),
+      MounirSong(
+        id: 'ahmar_2',
+        titleAr: 'إبكي',
+        titleEn: 'Ebky',
+      ),
+      MounirSong(
+        id: 'ahmar_3',
+        titleAr: 'أحمر شفايف',
+        titleEn: 'Ahmar Shafayef',
+      ),
+      MounirSong(
+        id: 'ahmar_4',
+        titleAr: 'إقرار',
+        titleEn: 'Eqrar',
+      ),
+      MounirSong(
+        id: 'ahmar_5',
+        titleAr: 'آه يا أسمراني',
+        titleEn: 'Ah Ya Asmarany',
+      ),
+      MounirSong(
+        id: 'ahmar_6',
+        titleAr: 'بحر الحياة',
+        titleEn: 'Bahr El Hayah',
+      ),
+      MounirSong(
+        id: 'ahmar_7',
+        titleAr: 'بنات',
+        titleEn: 'Banat',
+      ),
+      MounirSong(
+        id: 'ahmar_8',
+        titleAr: 'حبيبي لولا السهر',
+        titleEn: 'Habibi Lawla El Sahar',
+      ),
+      MounirSong(
+        id: 'ahmar_9',
+        titleAr: 'حرية',
+        titleEn: 'Horreya',
+      ),
+      MounirSong(
+        id: 'ahmar_10',
+        titleAr: 'حنينة',
+        titleEn: 'Henayena',
+      ),
     ],
   ),
+
+  // 2005
   MounirAlbum(
     id: 'embareh_kan_omry',
     titleAr: 'إمبارح كان عمري عشرين',
@@ -531,8 +1262,55 @@ const List<MounirAlbum> kMounirAlbums = <MounirAlbum>[
         youtubeId: 'XenpWdNX3KI',
         channel: 'Mazzika',
       ),
+      MounirSong(
+        id: 'embareh_2',
+        titleAr: 'أمر الهوى',
+        titleEn: 'Amr El Hawa',
+      ),
+      MounirSong(
+        id: 'embareh_3',
+        titleAr: 'إيديا في جيوبي',
+        titleEn: 'Edeya Fi Gyouby',
+      ),
+      MounirSong(
+        id: 'embareh_4',
+        titleAr: 'بننجرح',
+        titleEn: 'Benengerah',
+      ),
+      MounirSong(
+        id: 'embareh_5',
+        titleAr: 'حاضر يا زهر',
+        titleEn: 'Hader Ya Zahr',
+      ),
+      MounirSong(
+        id: 'embareh_6',
+        titleAr: 'حكايته حكاية',
+        titleEn: 'Hekayto Hekaya',
+      ),
+      MounirSong(
+        id: 'embareh_7',
+        titleAr: 'صوتك',
+        titleEn: 'Soutak',
+      ),
+      MounirSong(
+        id: 'embareh_8',
+        titleAr: 'صياد',
+        titleEn: 'Sayyad',
+      ),
+      MounirSong(
+        id: 'embareh_9',
+        titleAr: 'قلب فاضي',
+        titleEn: 'Alb Fady',
+      ),
+      MounirSong(
+        id: 'embareh_10',
+        titleAr: 'ويلي',
+        titleEn: 'Weily',
+      ),
     ],
   ),
+
+  // 2008
   MounirAlbum(
     id: 'taam_el_beyout',
     titleAr: 'طعم البيوت',
@@ -547,8 +1325,101 @@ const List<MounirAlbum> kMounirAlbums = <MounirAlbum>[
         youtubeId: 'nCguISRrR4E',
         channel: 'YouTube Lyrics',
       ),
+      MounirSong(
+        id: 'taam_2',
+        titleAr: 'طعم البيوت',
+        titleEn: "Ta'm El Beyout",
+      ),
+      MounirSong(
+        id: 'taam_3',
+        titleAr: 'أبو الطاقية',
+        titleEn: 'Abo El Tageya',
+      ),
+      MounirSong(
+        id: 'taam_4',
+        titleAr: 'تحت الياسمينة',
+        titleEn: 'Taht El Yasmina',
+      ),
+      MounirSong(
+        id: 'taam_5',
+        titleAr: 'كان فاضل',
+        titleEn: 'Kan Fadel',
+      ),
+      MounirSong(
+        id: 'taam_6',
+        titleAr: 'لو كان لزامًا',
+        titleEn: 'Law Kan Lezaman',
+      ),
+      MounirSong(
+        id: 'taam_7',
+        titleAr: 'مش محتاج أتوب',
+        titleEn: 'Mesh Mehtag Atoob',
+      ),
+      MounirSong(
+        id: 'taam_8',
+        titleAr: 'معاكي',
+        titleEn: 'Ma\'aky',
+      ),
+      MounirSong(
+        id: 'taam_9',
+        titleAr: 'من غير كسوف',
+        titleEn: 'Men Gheir Kesouf',
+      ),
+      MounirSong(
+        id: 'taam_10',
+        titleAr: 'نيجري بيه',
+        titleEn: 'Negery Beeh',
+      ),
     ],
   ),
+
+  // 2009
+  MounirAlbum(
+    id: 'robaeyat_2009',
+    titleAr: 'رباعيات في حب الله',
+    titleEn: "Roba'eyat Fi Hob Allah",
+    year: '2009',
+    era: SongEra.twothousands,
+    isCollection: true,
+    songs: <MounirSong>[
+      MounirSong(
+        id: 'robaeyat_1',
+        titleAr: 'رباعيات في حب الله',
+        titleEn: "Roba'eyat Fi Hob Allah",
+      ),
+      MounirSong(
+        id: 'robaeyat_2',
+        titleAr: 'ياسمين (مع عادل الطويل)',
+        titleEn: 'Yasmine (feat. Adel Tawil / Ich + Ich)',
+        noteAr: 'تعاون عالمي (2009)',
+        noteEn: 'International Collaboration (2009)',
+      ),
+    ],
+  ),
+
+  // 2011
+  MounirAlbum(
+    id: 'singles_2011',
+    titleAr: 'إزاي (أغنية منفردة)',
+    titleEn: 'Ezzay (Single)',
+    year: '2011',
+    era: SongEra.modern,
+    isCollection: true,
+    songs: <MounirSong>[
+      MounirSong(
+        id: 'single_4',
+        titleAr: 'إزاي',
+        titleEn: 'Ezzay',
+        youtubeId: '4GETehyPo2Y',
+        channel: 'Mohamed Mounir',
+        yearOverride: '2011',
+        noteAr: 'أغنية منفردة (2011)',
+        noteEn: 'Single (2011)',
+      ),
+    ],
+  ),
+
+  // 2012
   MounirAlbum(
     id: 'ahl_el_arab',
     titleAr: 'يا أهل العرب والطرب',
@@ -597,21 +1468,144 @@ const List<MounirAlbum> kMounirAlbums = <MounirAlbum>[
       ),
       MounirSong(
         id: 'ahl_7',
-        titleAr: 'أبو الطاقية',
-        titleEn: 'Abo Eltageya',
+        titleAr: 'يا أبو طاقية شبيكة',
+        titleEn: 'Ya Abo Tageya Shabeeka',
       ),
       MounirSong(
         id: 'ahl_8',
-        titleAr: 'في عينيكي غربة',
-        titleEn: 'Fe Eeneki Ghorba',
+        titleAr: 'في عينيكي غربة (توزيع جديد)',
+        titleEn: 'Fe Eeneki Ghorba (New Version)',
       ),
       MounirSong(
         id: 'ahl_9',
         titleAr: 'يا حمام',
         titleEn: 'Ya Hamaam',
       ),
+      MounirSong(
+        id: 'ahl_10',
+        titleAr: 'افتحوا يا حمام (السلام)',
+        titleEn: 'Eftaho Ya Hamaam (Peace)',
+      ),
+      MounirSong(
+        id: 'ahl_11',
+        titleAr: 'إليا',
+        titleEn: 'Eleya',
+      ),
+      MounirSong(
+        id: 'ahl_12',
+        titleAr: 'أمجاد يا عرب (يجي زمان)',
+        titleEn: 'Amgad Ya Arab',
+      ),
+      MounirSong(
+        id: 'ahl_13',
+        titleAr: 'بلادي يا عرب',
+        titleEn: 'Belady Ya Arab',
+      ),
+      MounirSong(
+        id: 'ahl_14',
+        titleAr: 'ليالي',
+        titleEn: 'Layaly',
+      ),
     ],
   ),
+
+  // 2015–2016
+  MounirAlbum(
+    id: 'singles_2015_2016',
+    titleAr: 'أنا منك اتعلمت والقاهرة',
+    titleEn: 'Ana Mennak Etallemt & Al Qahira',
+    year: '2015–2016',
+    era: SongEra.modern,
+    isCollection: true,
+    songs: <MounirSong>[
+      MounirSong(
+        id: 'single_2015_1',
+        titleAr: 'أنا منك اتعلمت',
+        titleEn: 'Ana Mennak Etallemt',
+        yearOverride: '2015',
+        noteAr: 'بمشاركة فرقة كايرو ستيبس (2015)',
+        noteEn: 'With Cairo Steps (2015)',
+      ),
+      MounirSong(
+        id: 'single_5',
+        titleAr: 'القاهرة',
+        titleEn: 'Al Qahira',
+        youtubeId: 'lixPaFt3VV0',
+        channel: 'Amr Diab Official',
+        yearOverride: '2016',
+        noteAr: 'أغنية منفردة مع عمرو دياب (2016)',
+        noteEn: 'Featuring Amr Diab (2016)',
+      ),
+    ],
+  ),
+
+  // 2017
+  MounirAlbum(
+    id: 'el_rooh_lel_rooh_2017',
+    titleAr: 'الروح للروح دايم بتحن',
+    titleEn: "El Rooh Lel Rooh Dayman Bet'hen",
+    year: '2017',
+    era: SongEra.modern,
+    isCollection: true,
+    songs: <MounirSong>[
+      MounirSong(
+        id: 'rooh_1',
+        titleAr: 'الروح للروح دايم بتحن',
+        titleEn: "El Rooh Lel Rooh Dayman Bet'hen",
+        noteAr: 'أغاني مسلسل المغني (2017)',
+        noteEn: 'Al-Moghani Series Songs (2017)',
+      ),
+      MounirSong(
+        id: 'rooh_2',
+        titleAr: 'عالم واحد (Eine Welt eine Heimat)',
+        titleEn: 'One World (feat. Adel Tawil & Youssou N\'Dour)',
+        yearOverride: '2017',
+      ),
+    ],
+  ),
+
+  // 2018–2019
+  MounirAlbum(
+    id: 'watan_2018',
+    titleAr: 'وطن',
+    titleEn: 'Watan (Homeland)',
+    year: '2018–2019',
+    era: SongEra.modern,
+    songs: <MounirSong>[
+      MounirSong(
+        id: 'watan_1',
+        titleAr: 'طاق طاقية',
+        titleEn: 'Taq Taqeya',
+        yearOverride: '2018',
+      ),
+      MounirSong(
+        id: 'watan_2',
+        titleAr: 'لو باقي في عمري',
+        titleEn: 'Law Baqy Fi Omry',
+        yearOverride: '2018',
+      ),
+      MounirSong(
+        id: 'watan_3',
+        titleAr: 'أهل أول',
+        titleEn: 'Ahl Awwal',
+        yearOverride: '2019',
+      ),
+      MounirSong(
+        id: 'watan_4',
+        titleAr: 'روح',
+        titleEn: 'Rooh',
+        yearOverride: '2019',
+      ),
+      MounirSong(
+        id: 'watan_5',
+        titleAr: 'ابعد عنيك عني',
+        titleEn: 'Eb\'ed Enaik Anny',
+        yearOverride: '2019',
+      ),
+    ],
+  ),
+
+  // 2021
   MounirAlbum(
     id: 'bab_el_jamal',
     titleAr: 'باب الجمال',
@@ -646,66 +1640,24 @@ const List<MounirAlbum> kMounirAlbums = <MounirAlbum>[
         titleAr: 'مسألة السن',
         titleEn: 'Masalat El Sen',
       ),
+      MounirSong(
+        id: 'bab_6',
+        titleAr: 'أبطال رجالة',
+        titleEn: 'Abtal Regala',
+        yearOverride: '2021',
+      ),
     ],
   ),
+
+  // 2022–2025
   MounirAlbum(
-    id: 'singles_soundtracks',
-    titleAr: 'أعمال سينمائية وتلفزيونية ومنفردة',
-    titleEn: 'Soundtracks & Singles',
-    year: '1982–2025',
+    id: 'recent_singles_2022_2025',
+    titleAr: 'الأعمال الأخيرة والمنفردة',
+    titleEn: 'Recent Singles & Soundtracks',
+    year: '2022–2025',
     era: SongEra.modern,
     isCollection: true,
     songs: <MounirSong>[
-      MounirSong(
-        id: 'single_1',
-        titleAr: 'حدوتة مصرية',
-        titleEn: 'Hadootah Masreya',
-        youtubeId: 'o_1rOmtuK7k',
-        channel: 'Mohamed Mounir Official',
-        yearOverride: '1982',
-        noteAr: 'فيلم حدوتة مصرية (1982)',
-        noteEn: 'An Egyptian Story Film (1982)',
-      ),
-      MounirSong(
-        id: 'single_2',
-        titleAr: 'علي صوتك بالغنا',
-        titleEn: 'Ali Sotak Bel Ghena',
-        youtubeId: 'jhZf9hjE5DQ',
-        channel: 'Moniren',
-        yearOverride: '1997',
-        noteAr: 'فيلم المصير (1997)',
-        noteEn: 'Destiny Film (1997)',
-      ),
-      MounirSong(
-        id: 'single_3',
-        titleAr: 'بكار',
-        titleEn: 'Bakkar',
-        youtubeId: 'Eghm22Vy6PE',
-        channel: 'National Media Authority',
-        yearOverride: '1998',
-        noteAr: 'تتر مسلسل بكار (1998)',
-        noteEn: 'Bakkar TV Series Theme (1998)',
-      ),
-      MounirSong(
-        id: 'single_4',
-        titleAr: 'إزاي',
-        titleEn: 'Ezzay',
-        youtubeId: '4GETehyPo2Y',
-        channel: 'Mohamed Mounir',
-        yearOverride: '2011',
-        noteAr: 'أغنية منفردة (2011)',
-        noteEn: 'Single (2011)',
-      ),
-      MounirSong(
-        id: 'single_5',
-        titleAr: 'القاهرة',
-        titleEn: 'Al Qahira',
-        youtubeId: 'lixPaFt3VV0',
-        channel: 'Amr Diab Official',
-        yearOverride: '2016',
-        noteAr: 'أغنية منفردة مع عمرو دياب (2016)',
-        noteEn: 'Featuring Amr Diab (2016)',
-      ),
       MounirSong(
         id: 'single_6',
         titleAr: 'لِلّي',
