@@ -1,22 +1,25 @@
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:mounir_mobile/data/mounir_data.dart';
 import 'package:mounir_mobile/main.dart';
 
 void main() {
-  testWidgets('Manayra supports AR/EN, Dark/Light, photos, albums and songs',
+  testWidgets('Manayra renders clips, albums, biography, favorites and toggles',
       (WidgetTester tester) async {
     await tester.pumpWidget(const ManayraApp());
 
-    // Initial Arabic state
+    // Arabic initial screen on Clips tab (no personal photos tab inside app)
     expect(find.text('منايره'), findsOneWidget);
-    expect(find.text('1 / 3'), findsOneWidget);
-    expect(find.text('بورتريه حي — دورتموند 2019'), findsOneWidget);
+    expect(find.text('الصور'), findsNothing);
+    expect(find.text('الكليبات'), findsOneWidget);
+    expect(find.text('السيرة'), findsOneWidget);
+    expect(totalClipsCount, greaterThanOrEqualTo(25));
 
     // Switch language to English
     await tester.tap(find.text('EN'));
     await tester.pumpAndSettle();
     expect(find.text('Manayra'), findsOneWidget);
-    expect(find.text('Live Portrait — Dortmund 2019'), findsOneWidget);
+    expect(find.text('Clips'), findsOneWidget);
 
     // Switch theme to Light mode
     await tester.tap(find.byTooltip('Light mode'));
@@ -28,13 +31,18 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('منايره'), findsOneWidget);
 
-    // Open Songs/Albums tab
-    await tester.tap(find.text('الأغاني'));
+    // Navigate to Albums tab
+    await tester.tap(find.text('الألبومات'));
     await tester.pumpAndSettle();
     expect(find.text('شبابيك'), findsWidgets);
-    expect(find.text('الليلة يا سمرا'), findsOneWidget);
 
-    // Open Favorites tab
+    // Navigate to Biography / Story tab
+    await tester.tap(find.text('السيرة'));
+    await tester.pumpAndSettle();
+    expect(find.text('قصة حياته'), findsOneWidget);
+    expect(find.text('النشأة والجذور النوبية'), findsOneWidget);
+
+    // Navigate to Favorites tab
     await tester.tap(find.text('المفضلة'));
     await tester.pumpAndSettle();
     expect(find.text('لما النسيم'), findsOneWidget);

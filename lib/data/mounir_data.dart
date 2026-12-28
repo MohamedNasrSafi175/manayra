@@ -1,22 +1,18 @@
-class MounirPhoto {
-  const MounirPhoto({
-    required this.titleAr,
-    required this.titleEn,
-    required this.subtitleAr,
-    required this.subtitleEn,
-    required this.credit,
-    required this.assetPath,
-  });
+enum SongEra {
+  all,
+  classic, // 1977-1989
+  nineties, // 1990-1999
+  twothousands, // 2000-2009
+  modern, // 2010-2025
+}
 
-  final String titleAr;
-  final String titleEn;
-  final String subtitleAr;
-  final String subtitleEn;
-  final String credit;
-  final String assetPath;
-
-  String title(bool isArabic) => isArabic ? titleAr : titleEn;
-  String subtitle(bool isArabic) => isArabic ? subtitleAr : subtitleEn;
+enum BioCategory {
+  all,
+  roots,
+  rise,
+  cinema,
+  global,
+  farewell,
 }
 
 class MounirSong {
@@ -24,6 +20,9 @@ class MounirSong {
     required this.id,
     required this.titleAr,
     required this.titleEn,
+    this.youtubeId,
+    this.channel,
+    this.yearOverride,
     this.noteAr,
     this.noteEn,
   });
@@ -31,11 +30,31 @@ class MounirSong {
   final String id;
   final String titleAr;
   final String titleEn;
+  final String? youtubeId;
+  final String? channel;
+  final String? yearOverride;
   final String? noteAr;
   final String? noteEn;
 
   String title(bool isArabic) => isArabic ? titleAr : titleEn;
   String? note(bool isArabic) => isArabic ? noteAr : noteEn;
+
+  bool get hasClip => youtubeId != null && youtubeId!.isNotEmpty;
+
+  String? get thumbnailUrl =>
+      hasClip ? 'https://i.ytimg.com/vi/$youtubeId/hqdefault.jpg' : null;
+
+  String get youtubeWatchUrl => hasClip
+      ? 'https://www.youtube.com/watch?v=$youtubeId'
+      : 'https://www.youtube.com/results?search_query=${Uri.encodeQueryComponent('محمد منير $titleAr')}';
+
+  String get youtubeEmbedUrl => hasClip
+      ? 'https://www.youtube-nocookie.com/embed/$youtubeId?autoplay=1&rel=0&playsinline=1&enablejsapi=1'
+      : '';
+
+  String get youtubeMobileWatchUrl => hasClip
+      ? 'https://m.youtube.com/watch?v=$youtubeId'
+      : youtubeWatchUrl;
 }
 
 class MounirAlbum {
@@ -44,6 +63,7 @@ class MounirAlbum {
     required this.titleAr,
     required this.titleEn,
     required this.year,
+    required this.era,
     required this.songs,
     this.isCollection = false,
   });
@@ -52,38 +72,82 @@ class MounirAlbum {
   final String titleAr;
   final String titleEn;
   final String year;
+  final SongEra era;
   final List<MounirSong> songs;
   final bool isCollection;
 
   String title(bool isArabic) => isArabic ? titleAr : titleEn;
 }
 
-const List<MounirPhoto> kMounirPhotos = <MounirPhoto>[
-  MounirPhoto(
-    titleAr: 'بورتريه حي — دورتموند 2019',
-    titleEn: 'Live Portrait — Dortmund 2019',
-    subtitleAr: 'مشاركة فنية في حفل بألمانيا',
-    subtitleEn: 'Guest stage performance in Germany',
-    credit: 'Euku • CC BY-SA 3.0 (Wikimedia Commons)',
-    assetPath: 'assets/images/mounir_2019.jpg',
-  ),
-  MounirPhoto(
-    titleAr: 'حفل القاهرة 2016',
-    titleEn: 'Cairo Concert 2016',
-    subtitleAr: 'على المسرح في القاهرة مع فرقته الموسيقية',
-    subtitleEn: 'Performing live on stage in Cairo',
-    credit: 'Alaa Helaly • CC BY-SA 4.0 (Wikimedia Commons)',
-    assetPath: 'assets/images/mounir_cairo_2016.jpg',
-  ),
-  MounirPhoto(
-    titleAr: 'مهرجان الحمامات الدولي 2017',
-    titleEn: 'Hammamet Festival 2017',
-    subtitleAr: 'الدورة 53 — تونس',
-    subtitleEn: '53rd International Festival of Hammamet, Tunisia',
-    credit: 'IssamBarhoumi • Wikimedia Commons',
-    assetPath: 'assets/images/mounir_hammamet_2017.jpg',
-  ),
-];
+class ClipEntry {
+  const ClipEntry({required this.song, required this.album});
+
+  final MounirSong song;
+  final MounirAlbum album;
+
+  String get displayYear => song.yearOverride ?? album.year;
+
+  SongEra get era {
+    final int? y = int.tryParse(displayYear.replaceAll(RegExp(r'[^0-9]'), ''));
+    if (y == null) return album.era;
+    if (y < 1990) return SongEra.classic;
+    if (y < 2000) return SongEra.nineties;
+    if (y < 2010) return SongEra.twothousands;
+    return SongEra.modern;
+  }
+}
+
+class BioChapter {
+  const BioChapter({
+    required this.id,
+    required this.category,
+    required this.periodAr,
+    required this.periodEn,
+    required this.titleAr,
+    required this.titleEn,
+    required this.summaryAr,
+    required this.summaryEn,
+    required this.detailsAr,
+    required this.detailsEn,
+  });
+
+  final String id;
+  final BioCategory category;
+  final String periodAr;
+  final String periodEn;
+  final String titleAr;
+  final String titleEn;
+  final String summaryAr;
+  final String summaryEn;
+  final String detailsAr;
+  final String detailsEn;
+
+  String period(bool isArabic) => isArabic ? periodAr : periodEn;
+  String title(bool isArabic) => isArabic ? titleAr : titleEn;
+  String summary(bool isArabic) => isArabic ? summaryAr : summaryEn;
+  String details(bool isArabic) => isArabic ? detailsAr : detailsEn;
+}
+
+class LifeMilestone {
+  const LifeMilestone({
+    required this.year,
+    required this.category,
+    required this.titleAr,
+    required this.titleEn,
+    required this.descriptionAr,
+    required this.descriptionEn,
+  });
+
+  final String year;
+  final BioCategory category;
+  final String titleAr;
+  final String titleEn;
+  final String descriptionAr;
+  final String descriptionEn;
+
+  String title(bool isArabic) => isArabic ? titleAr : titleEn;
+  String description(bool isArabic) => isArabic ? descriptionAr : descriptionEn;
+}
 
 const List<MounirAlbum> kMounirAlbums = <MounirAlbum>[
   MounirAlbum(
@@ -91,16 +155,21 @@ const List<MounirAlbum> kMounirAlbums = <MounirAlbum>[
     titleAr: 'علموني عنيكي',
     titleEn: 'Alemony Eneeki',
     year: '1977',
+    era: SongEra.classic,
     songs: <MounirSong>[
       MounirSong(
         id: 'alemony_eneeki_1',
         titleAr: 'علموني عنيكي',
         titleEn: 'Alemony Eneeki',
+        youtubeId: 'r8ilE3-RnKY',
+        channel: 'Mohamed Mounir Official',
       ),
       MounirSong(
         id: 'alemony_eneeki_2',
         titleAr: 'أمانة يا بحر',
         titleEn: 'Amana Ya Bahr',
+        youtubeId: 'h4lr3izSOwU',
+        channel: 'Sonar Slam!',
       ),
       MounirSong(
         id: 'alemony_eneeki_3',
@@ -119,21 +188,28 @@ const List<MounirAlbum> kMounirAlbums = <MounirAlbum>[
     titleAr: 'شبابيك',
     titleEn: 'Shababeek (Windows)',
     year: '1981',
+    era: SongEra.classic,
     songs: <MounirSong>[
       MounirSong(
         id: 'shababeek_1',
         titleAr: 'الليلة يا سمرا',
         titleEn: 'El Leila Ya Samra',
+        youtubeId: 'awTBcoBRJzk',
+        channel: 'Sonar Slam!',
       ),
       MounirSong(
         id: 'shababeek_2',
         titleAr: 'شبابيك',
         titleEn: 'Shababeek',
+        youtubeId: 'YsOpzN9lfiE',
+        channel: 'Mohamed Mounir Official',
       ),
       MounirSong(
         id: 'shababeek_3',
         titleAr: 'شجر الليمون',
         titleEn: 'Shagar El Lamoon',
+        youtubeId: '8joKek5WbSw',
+        channel: 'Mohamed Mounir Official',
       ),
       MounirSong(
         id: 'shababeek_4',
@@ -162,11 +238,14 @@ const List<MounirAlbum> kMounirAlbums = <MounirAlbum>[
     titleAr: 'اتكلمي',
     titleEn: 'Etkalemy (Speak)',
     year: '1983',
+    era: SongEra.classic,
     songs: <MounirSong>[
       MounirSong(
         id: 'etkalemy_1',
         titleAr: 'اتكلمي',
         titleEn: 'Etkalemy',
+        youtubeId: 'NS7OTtgJxXQ',
+        channel: 'Sonar Slam!',
       ),
     ],
   ),
@@ -175,11 +254,14 @@ const List<MounirAlbum> kMounirAlbums = <MounirAlbum>[
     titleAr: 'بريء',
     titleEn: 'Bareea (Innocent)',
     year: '1986',
+    era: SongEra.classic,
     songs: <MounirSong>[
       MounirSong(
         id: 'bareea_1',
-        titleAr: 'بريء',
-        titleEn: 'Bareea',
+        titleAr: 'بريء (الألبوم كامل)',
+        titleEn: 'Bareea (Full Album)',
+        youtubeId: 'tITOH7A-LW0',
+        channel: 'Sonar Slam!',
       ),
     ],
   ),
@@ -188,11 +270,14 @@ const List<MounirAlbum> kMounirAlbums = <MounirAlbum>[
     titleAr: 'وسط الدايرة',
     titleEn: 'West El Dayra',
     year: '1987',
+    era: SongEra.classic,
     songs: <MounirSong>[
       MounirSong(
         id: 'west_el_dayra_1',
         titleAr: 'وسط الدايرة',
         titleEn: 'West El Dayra',
+        youtubeId: 'LBiXwwxy6fs',
+        channel: 'Sonar Slam!',
       ),
     ],
   ),
@@ -201,11 +286,14 @@ const List<MounirAlbum> kMounirAlbums = <MounirAlbum>[
     titleAr: 'شوكولاتة',
     titleEn: 'Shokolata (Chocolate)',
     year: '1989',
+    era: SongEra.classic,
     songs: <MounirSong>[
       MounirSong(
         id: 'shokolata_1',
         titleAr: 'شوكولاتة',
         titleEn: 'Shokolata',
+        youtubeId: 'pdCvNrNC_Uw',
+        channel: 'King Mounir Lovers',
       ),
     ],
   ),
@@ -214,11 +302,14 @@ const List<MounirAlbum> kMounirAlbums = <MounirAlbum>[
     titleAr: 'يا إسكندرية',
     titleEn: 'Ya Eskenderia (O Alexandria)',
     year: '1990',
+    era: SongEra.nineties,
     songs: <MounirSong>[
       MounirSong(
         id: 'ya_eskenderia_1',
         titleAr: 'يا إسكندرية',
         titleEn: 'Ya Eskenderia',
+        youtubeId: 'ivbvU0dH8b0',
+        channel: 'Mohamed Mounir - Topic',
       ),
       MounirSong(
         id: 'ya_eskenderia_2',
@@ -232,16 +323,21 @@ const List<MounirAlbum> kMounirAlbums = <MounirAlbum>[
     titleAr: 'الطول واللون والحرية',
     titleEn: 'El Tool We El Loon We El Horya',
     year: '1992',
+    era: SongEra.nineties,
     songs: <MounirSong>[
       MounirSong(
         id: 'el_tool_1',
         titleAr: 'الطول واللون والحرية',
         titleEn: 'El Tool We El Loon We El Horya',
+        youtubeId: 'RvZN1iJHoOc',
+        channel: 'Full Album',
       ),
       MounirSong(
         id: 'el_tool_2',
         titleAr: 'سحر المغنى',
         titleEn: 'Sehr El Maghna',
+        youtubeId: 'FPoXtf5on0w',
+        channel: 'Moniren',
       ),
       MounirSong(
         id: 'el_tool_3',
@@ -265,11 +361,14 @@ const List<MounirAlbum> kMounirAlbums = <MounirAlbum>[
     titleAr: 'افتح قلبك',
     titleEn: 'Eftah Albak (Open Your Heart)',
     year: '1994',
+    era: SongEra.nineties,
     songs: <MounirSong>[
       MounirSong(
         id: 'eftah_albak_1',
         titleAr: 'افتح قلبك',
         titleEn: 'Eftah Albak',
+        youtubeId: 'lzUJSLeBo3s',
+        channel: 'King Mounir Lovers',
       ),
     ],
   ),
@@ -278,6 +377,7 @@ const List<MounirAlbum> kMounirAlbums = <MounirAlbum>[
     titleAr: 'ممكن',
     titleEn: 'Momken (Maybe)',
     year: '1995',
+    era: SongEra.nineties,
     songs: <MounirSong>[
       MounirSong(
         id: 'momken_1',
@@ -288,6 +388,8 @@ const List<MounirAlbum> kMounirAlbums = <MounirAlbum>[
         id: 'momken_2',
         titleAr: 'شتا',
         titleEn: 'Sheta',
+        youtubeId: 'iQGHLBwQDE8',
+        channel: 'High Mix',
       ),
       MounirSong(
         id: 'momken_3',
@@ -306,11 +408,14 @@ const List<MounirAlbum> kMounirAlbums = <MounirAlbum>[
     titleAr: 'من أول لمسة',
     titleEn: 'Men Awel Lamsa',
     year: '1996',
+    era: SongEra.nineties,
     songs: <MounirSong>[
       MounirSong(
         id: 'men_awel_1',
         titleAr: 'من أول لمسة',
         titleEn: 'Men Awel Lamsa',
+        youtubeId: 'vciUujXXicI',
+        channel: 'Mohamed Mounir - Topic',
       ),
       MounirSong(
         id: 'men_awel_2',
@@ -334,11 +439,14 @@ const List<MounirAlbum> kMounirAlbums = <MounirAlbum>[
     titleAr: 'في عشق البنات',
     titleEn: 'Fi Eshg El Banat',
     year: '2000',
+    era: SongEra.twothousands,
     songs: <MounirSong>[
       MounirSong(
         id: 'fi_eshg_1',
         titleAr: 'في عشق البنات',
         titleEn: 'Fi Eshg El Banat',
+        youtubeId: 'dRh-XXDfe_M',
+        channel: 'Free Music',
       ),
       MounirSong(
         id: 'fi_eshg_2',
@@ -352,16 +460,28 @@ const List<MounirAlbum> kMounirAlbums = <MounirAlbum>[
     titleAr: 'أنا قلبي مساكن شعبية',
     titleEn: 'Ana Alby Masaken Shabya',
     year: '2001',
+    era: SongEra.twothousands,
     songs: <MounirSong>[
       MounirSong(
         id: 'masaken_1',
         titleAr: 'أنا قلبي مساكن شعبية',
         titleEn: 'Ana Alby Masaken Shabya',
+        youtubeId: '0ib8O8cVT_M',
+        channel: 'Free Music',
       ),
       MounirSong(
         id: 'masaken_2',
         titleAr: 'لما النسيم',
         titleEn: 'Lamma El Nasim',
+        youtubeId: 'qgko7i3piKM',
+        channel: 'Free Music',
+      ),
+      MounirSong(
+        id: 'masaken_3',
+        titleAr: 'سو يا سو',
+        titleEn: 'So Ya So',
+        youtubeId: 'lW_avqFfN-o',
+        channel: 'Free Music',
       ),
     ],
   ),
@@ -370,11 +490,14 @@ const List<MounirAlbum> kMounirAlbums = <MounirAlbum>[
     titleAr: 'الأرض... السلام',
     titleEn: 'El Ard... El Salam',
     year: '2002',
+    era: SongEra.twothousands,
     songs: <MounirSong>[
       MounirSong(
         id: 'el_ard_1',
         titleAr: 'مدد يا رسول الله',
         titleEn: 'Madad Ya Rasoul Allah',
+        youtubeId: 'q4CStLlEqa0',
+        channel: 'Mazzika',
       ),
     ],
   ),
@@ -383,11 +506,14 @@ const List<MounirAlbum> kMounirAlbums = <MounirAlbum>[
     titleAr: 'أحمر شفايف',
     titleEn: 'Ahmar Shafayef',
     year: '2003',
+    era: SongEra.twothousands,
     songs: <MounirSong>[
       MounirSong(
         id: 'ahmar_1',
         titleAr: 'شمندورة',
         titleEn: 'Shamandora',
+        youtubeId: '-gn2mo7t5hM',
+        channel: 'Mohamed Mounir Official',
       ),
     ],
   ),
@@ -396,11 +522,14 @@ const List<MounirAlbum> kMounirAlbums = <MounirAlbum>[
     titleAr: 'إمبارح كان عمري عشرين',
     titleEn: 'Embareh Kan Omry Eshren',
     year: '2005',
+    era: SongEra.twothousands,
     songs: <MounirSong>[
       MounirSong(
         id: 'embareh_1',
         titleAr: 'إمبارح كان عمري عشرين',
         titleEn: 'Embareh Kan Omry Eshren',
+        youtubeId: 'XenpWdNX3KI',
+        channel: 'Mazzika',
       ),
     ],
   ),
@@ -409,11 +538,14 @@ const List<MounirAlbum> kMounirAlbums = <MounirAlbum>[
     titleAr: 'طعم البيوت',
     titleEn: "Ta'm El Beyout (Taste of Homes)",
     year: '2008',
+    era: SongEra.twothousands,
     songs: <MounirSong>[
       MounirSong(
         id: 'taam_1',
         titleAr: 'يونس',
         titleEn: 'Younes',
+        youtubeId: 'nCguISRrR4E',
+        channel: 'YouTube Lyrics',
       ),
     ],
   ),
@@ -422,7 +554,15 @@ const List<MounirAlbum> kMounirAlbums = <MounirAlbum>[
     titleAr: 'يا أهل العرب والطرب',
     titleEn: 'Ya Ahl El Arab Wel Tarab',
     year: '2012',
+    era: SongEra.modern,
     songs: <MounirSong>[
+      MounirSong(
+        id: 'ahl_all',
+        titleAr: 'ألبوم يا أهل العرب والطرب (كامل)',
+        titleEn: 'Ya Ahl El Arab Wel Tarab (Full Album)',
+        youtubeId: 'QJ8c8avgMUE',
+        channel: 'iMediaMusicRecords',
+      ),
       MounirSong(
         id: 'ahl_1',
         titleAr: 'عيون',
@@ -442,6 +582,8 @@ const List<MounirAlbum> kMounirAlbums = <MounirAlbum>[
         id: 'ahl_4',
         titleAr: 'قلبي مايشبهنيش',
         titleEn: 'Alby Mayeshbehneesh',
+        youtubeId: 'YFNe6EcuN24',
+        channel: 'Mohamed Mounir - Topic',
       ),
       MounirSong(
         id: 'ahl_5',
@@ -475,11 +617,14 @@ const List<MounirAlbum> kMounirAlbums = <MounirAlbum>[
     titleAr: 'باب الجمال',
     titleEn: 'Bab El Jamal (Door of Beauty)',
     year: '2021',
+    era: SongEra.modern,
     songs: <MounirSong>[
       MounirSong(
         id: 'bab_1',
         titleAr: 'باب الجمال',
         titleEn: 'Bab El Jamal',
+        youtubeId: 'O1Ek7jGHzXg',
+        channel: 'Mohamed Mounir Official',
       ),
       MounirSong(
         id: 'bab_2',
@@ -508,12 +653,16 @@ const List<MounirAlbum> kMounirAlbums = <MounirAlbum>[
     titleAr: 'أعمال سينمائية وتلفزيونية ومنفردة',
     titleEn: 'Soundtracks & Singles',
     year: '1982–2025',
+    era: SongEra.modern,
     isCollection: true,
     songs: <MounirSong>[
       MounirSong(
         id: 'single_1',
         titleAr: 'حدوتة مصرية',
         titleEn: 'Hadootah Masreya',
+        youtubeId: 'o_1rOmtuK7k',
+        channel: 'Mohamed Mounir Official',
+        yearOverride: '1982',
         noteAr: 'فيلم حدوتة مصرية (1982)',
         noteEn: 'An Egyptian Story Film (1982)',
       ),
@@ -521,6 +670,9 @@ const List<MounirAlbum> kMounirAlbums = <MounirAlbum>[
         id: 'single_2',
         titleAr: 'علي صوتك بالغنا',
         titleEn: 'Ali Sotak Bel Ghena',
+        youtubeId: 'jhZf9hjE5DQ',
+        channel: 'Moniren',
+        yearOverride: '1997',
         noteAr: 'فيلم المصير (1997)',
         noteEn: 'Destiny Film (1997)',
       ),
@@ -528,6 +680,9 @@ const List<MounirAlbum> kMounirAlbums = <MounirAlbum>[
         id: 'single_3',
         titleAr: 'بكار',
         titleEn: 'Bakkar',
+        youtubeId: 'Eghm22Vy6PE',
+        channel: 'National Media Authority',
+        yearOverride: '1998',
         noteAr: 'تتر مسلسل بكار (1998)',
         noteEn: 'Bakkar TV Series Theme (1998)',
       ),
@@ -535,6 +690,9 @@ const List<MounirAlbum> kMounirAlbums = <MounirAlbum>[
         id: 'single_4',
         titleAr: 'إزاي',
         titleEn: 'Ezzay',
+        youtubeId: '4GETehyPo2Y',
+        channel: 'Mohamed Mounir',
+        yearOverride: '2011',
         noteAr: 'أغنية منفردة (2011)',
         noteEn: 'Single (2011)',
       ),
@@ -542,13 +700,19 @@ const List<MounirAlbum> kMounirAlbums = <MounirAlbum>[
         id: 'single_5',
         titleAr: 'القاهرة',
         titleEn: 'Al Qahira',
-        noteAr: 'أغنية منفردة (2016)',
-        noteEn: 'Single (2016)',
+        youtubeId: 'lixPaFt3VV0',
+        channel: 'Amr Diab Official',
+        yearOverride: '2016',
+        noteAr: 'أغنية منفردة مع عمرو دياب (2016)',
+        noteEn: 'Featuring Amr Diab (2016)',
       ),
       MounirSong(
         id: 'single_6',
         titleAr: 'لِلّي',
         titleEn: 'Lelly',
+        youtubeId: 'mDqYn0XZTZw',
+        channel: 'Ideology Productions',
+        yearOverride: '2022',
         noteAr: 'أغنية منفردة (2022)',
         noteEn: 'Single (2022)',
       ),
@@ -556,14 +720,251 @@ const List<MounirAlbum> kMounirAlbums = <MounirAlbum>[
         id: 'single_7',
         titleAr: 'ضيّ',
         titleEn: 'Day',
+        youtubeId: 'VaMkls-QAwg',
+        channel: 'Music Yard',
+        yearOverride: '2025',
         noteAr: 'فيلم سيرة أهل الضيّ (2025)',
         noteEn: 'Seeret Ahl El Day Film (2025)',
+      ),
+      MounirSong(
+        id: 'single_8',
+        titleAr: 'كلام فرسان',
+        titleEn: 'Kalam Forsan',
+        youtubeId: '5-fkcYX8sSg',
+        channel: 'Wegz Official',
+        yearOverride: '2025',
+        noteAr: 'أغنية منفردة مع ويجز (2025)',
+        noteEn: 'With Wegz (2025)',
       ),
     ],
   ),
 ];
 
+List<ClipEntry> get kMounirClips {
+  final List<ClipEntry> list = <ClipEntry>[];
+  for (final MounirAlbum album in kMounirAlbums) {
+    for (final MounirSong song in album.songs) {
+      if (song.hasClip) {
+        list.add(ClipEntry(song: song, album: album));
+      }
+    }
+  }
+  return list;
+}
+
 int get totalSongsCount => kMounirAlbums.fold<int>(
   0,
   (int sum, MounirAlbum album) => sum + album.songs.length,
 );
+
+int get totalClipsCount => kMounirClips.length;
+
+const List<BioChapter> kBioChapters = <BioChapter>[
+  BioChapter(
+    id: 'roots',
+    category: BioCategory.roots,
+    periodAr: '1954 – 1976',
+    periodEn: '1954 – 1976',
+    titleAr: 'النشأة والجذور النوبية',
+    titleEn: 'Early Life & Nubian Roots',
+    summaryAr:
+        'وُلد محمد منير أبا زيد جبريل متولي في 10 أكتوبر 1954 بقرية منشية النوبة في أسوان.',
+    summaryEn:
+        'Mohamed Mounir Aba Zeid Gibril Metwally was born on October 10, 1954 in Manshiyat Al-Nuba, Aswan.',
+    detailsAr:
+        'نشأ في بيئة نوبية غنية بالإيقاعات والغناء الشعبي والسلم الخماسي، وشهدت طفولته فترة تهجير أهالي النوبة بعد بناء السد العالي وانتقال أسرته إلى القاهرة. درس التصوير والسينما والتلفزيون بكلية الفنون التطبيقية في جامعة حلوان، وهناك تشكلت رؤيته الفنية المختلفة التي جمعت بين الأصالة والجرأة في التجريب.',
+    detailsEn:
+        'Raised in a Nubian community rich in pentatonic scales and folk rhythms, his childhood witnessed the displacement of Nubian villages during the construction of the Aswan High Dam before his family relocated to Cairo. He studied photography, cinema, and television at the Faculty of Applied Arts, Helwan University, shaping an unconventional artistic vision rooted in heritage and bold experimentation.',
+  ),
+  BioChapter(
+    id: 'beginnings',
+    category: BioCategory.rise,
+    periodAr: '1977 – 1989',
+    periodEn: '1977 – 1989',
+    titleAr: 'البدايات وثورة شبابيك',
+    titleEn: 'Beginnings & The Shababeek Revolution',
+    summaryAr:
+        'انطلقت مسيرته مع أحمد منيب وعبد الرحيم منصور وهاني شنودة ثم يحيى خليل.',
+    summaryEn:
+        'He launched his career alongside Ahmed Mounib, Abdel Rehim Mansour, Hani Shenouda, and Yahya Khalil.',
+    detailsAr:
+        'أصدر ألبومه الأول «علموني عنيكي» عام 1977 وتبعه «بنتولد» عام 1978 بمزج جديد بين الإيقاع النوبي والموسيقى الحديثة وكلمات العامية المصرية. وفي عام 1981 أحدث ألبوم «شبابيك» بالتعاون مع فرقة يحيى خليل نقلة تاريخية في الأغنية المصرية بمزجه النوبي بالجاز والروك، ثم تتابعت أعماله الخالدة مثل «اتكلمي» و«بريء» و«وسط الدايرة» و«شوكولاتة»، وبدأ تعاونه الطويل مع الموسيقي الألماني رومان بونكا.',
+    detailsEn:
+        'His debut album "Alemony Eneeki" (1977) and "Bnetweled" (1978) introduced a fresh sound combining Nubian melodies with modern arrangements. In 1981, "Shababeek" with Yahya Khalil’s band revolutionized Egyptian music by fusing Nubian pentatonics with jazz and rock. Classics like "Etkalemy," "Bareea," "West El Dayra," and "Shokolata" followed alongside his decades-long partnership with German oud and guitar virtuoso Roman Bunka.',
+  ),
+  BioChapter(
+    id: 'cinema',
+    category: BioCategory.cinema,
+    periodAr: '1982 – 1999',
+    periodEn: '1982 – 1999',
+    titleAr: 'السينما والمسرح ولقب الكينج',
+    titleEn: 'Cinema, Theatre & Becoming "The King"',
+    summaryAr:
+        'تعاون مع يوسف شاهين في أفلام خالدة وارتبط لقبه بمسرحية الملك هو الملك.',
+    summaryEn:
+        'Collaborated with Youssef Chahine on landmark films and earned the title "The King" on stage.',
+    detailsAr:
+        'خاض تجربة التمثيل والغناء السينمائي مع المخرج يوسف شاهين في أفلام «حدوتة مصرية» (1982)، و«اليوم السادس» (1986)، و«المصير» (1997) الذي قدم فيه أغنية «علي صوتك بالغنا» رمز حرية الفكر. وعلى المسرح شارك عام 1988 في مسرحية «الملك هو الملك» ومنها ارتبط به لقبه المحبب «الكينج». كما وصل صوته لكل بيت وطفل في مصر بأغاني مسلسل الرسوم المتحركة «بكار» عام 1998.',
+    detailsEn:
+        'He brought his charisma to cinema with director Youssef Chahine in "Hadootah Masreya" (1982), "Al-Yawm Al-Sadis" (1986), and "Destiny / Al-Maseer" (1997), featuring the iconic anthem "Ali Sotak Bel Ghena." His 1988 stage role in "El Malek Howa El Malek" gave rise to his enduring nickname "The King." In 1998, his voice entered every Egyptian household through the beloved animated series "Bakkar."',
+  ),
+  BioChapter(
+    id: 'global',
+    category: BioCategory.global,
+    periodAr: '2000 – 2020',
+    periodEn: '2000 – 2020',
+    titleAr: 'الانتشار العربي والعالمي',
+    titleEn: 'Regional Stardom & Global Stages',
+    summaryAr:
+        'قدّم ألبومات الألفية وجولات في برلين وليفربول وتونس وتعاونات عالمية.',
+    summaryEn:
+        'Released defining 2000s albums, performed across Europe, and collaborated internationally.',
+    detailsAr:
+        'في الألفية الجديدة قدم ألبومات بارزة مثل «في عشق البنات» و«أنا قلبي مساكن شعبية» و«الأرض... السلام» و«أحمر شفايف» و«إمبارح كان عمري عشرين» و«طعم البيوت» و«يا أهل العرب والطرب» و«وطن». وأحيا حفلات في بيت ثقافات العالم ببرلين وقاعة ليفربول الفيلهارمونية ومهرجان الحمامات بتونس ودار الأوبرا المصرية، وقدم أعمالًا معبرة مثل «إزاي» و«يونس» و«مدد يا رسول الله» و«القاهرة».',
+    detailsEn:
+        'Across the 2000s and 2010s he delivered beloved albums including "Fi Eshg El Banat," "Ana Alby Masaken Shabya," "El Ard... El Salam," "Ahmar Shafayef," "Embareh Kan Omry Eshren," "Ta\'m El Beyout," "Ya Ahl El Arab Wel Tarab," and "Watan." He performed on international stages including Berlin’s Haus der Kulturen der Welt, Liverpool Philharmonic Hall, Tunisia’s Hammamet Festival, and the Cairo Opera House.',
+  ),
+  BioChapter(
+    id: 'farewell',
+    category: BioCategory.farewell,
+    periodAr: '2021 – 2026',
+    periodEn: '2021 – 2026',
+    titleAr: 'السنوات الأخيرة والرحيل',
+    titleEn: 'Final Years & Enduring Legacy',
+    summaryAr:
+        'واصل الغناء والتجديد حتى عام 2026 ورحل في 21 ديسمبر 2026 عن عمر 72 عامًا.',
+    summaryEn:
+        'He kept innovating until 2026 and passed away on December 21, 2026 at age 72.',
+    detailsAr:
+        'واصل عطاءه بإصدار ألبوم «باب الجمال» (2021)، وأغنية «لِلّي» (2022)، وحفل «مشواري» بجدة (2023)، ومهرجان العلمين (2024)، والتعاون مع أجيال جديدة مثل ويجز في «كلام فرسان» وتقديم أغنية فيلم «ضيّ» (2025)، وتواصل إبداعه الغنائي حتى نوفمبر 2026. وفي صباح الاثنين 21 ديسمبر 2026 رحل الكينج في مدينة السادس من أكتوبر تاركًا إرثًا فنيًا وإنسانيًا خالدًا في وجدان مصر والعالم العربي.',
+    detailsEn:
+        'He stayed creatively vibrant through "Bab El Jamal" (2021), "Lelly" (2022), his Jeddah "Meshwari" tribute concert (2023), New Alamein Festival (2024), collaborations with younger generations including Wegz on "Kalam Forsan" and the film theme "Day" (2025), and continued releasing music through November 2026. On December 21, 2026, Mohamed Mounir passed away at age 72 in 6th of October City, leaving behind an immortal legacy across Egypt and the Arab world.',
+  ),
+];
+
+const List<LifeMilestone> kLifeMilestones = <LifeMilestone>[
+  LifeMilestone(
+    year: '1954',
+    category: BioCategory.roots,
+    titleAr: 'الميلاد في منشية النوبة',
+    titleEn: 'Born in Manshiyat Al-Nuba',
+    descriptionAr: 'وُلد في 10 أكتوبر 1954 بمحافظة أسوان في جنوب مصر.',
+    descriptionEn: 'Born on October 10, 1954 in Aswan, southern Egypt.',
+  ),
+  LifeMilestone(
+    year: '1970s',
+    category: BioCategory.roots,
+    titleAr: 'الانتقال إلى القاهرة والدراسة',
+    titleEn: 'Move to Cairo & University',
+    descriptionAr:
+        'درس التصوير والسينما والتلفزيون بكلية الفنون التطبيقية بجامعة حلوان.',
+    descriptionEn:
+        'Studied photography, cinema, and TV at Helwan University’s Faculty of Applied Arts.',
+  ),
+  LifeMilestone(
+    year: '1977',
+    category: BioCategory.rise,
+    titleAr: 'أول ألبوم: علموني عنيكي',
+    titleEn: 'Debut Album: Alemony Eneeki',
+    descriptionAr:
+        'بداية مشواره الاحترافي مع أحمد منيب وعبد الرحيم منصور وهاني شنودة.',
+    descriptionEn:
+        'Debut collaboration with Ahmed Mounib, Abdel Rehim Mansour, and Hani Shenouda.',
+  ),
+  LifeMilestone(
+    year: '1981',
+    category: BioCategory.rise,
+    titleAr: 'الانتشار الكبير مع ألبوم شبابيك',
+    titleEn: 'Breakthrough with Shababeek',
+    descriptionAr:
+        'مزج النوبي بالجاز والروك بالتعاون مع فرقة يحيى خليل وغيّر شكل الأغنية المصرية.',
+    descriptionEn:
+        'Revolutionized Egyptian music by blending Nubian heritage with jazz and rock.',
+  ),
+  LifeMilestone(
+    year: '1982',
+    category: BioCategory.cinema,
+    titleAr: 'أول ظهور سينمائي في حدوتة مصرية',
+    titleEn: 'Cinema Debut: An Egyptian Story',
+    descriptionAr: 'تعاون أول مع المخرج العالمي يوسف شاهين.',
+    descriptionEn: 'First film collaboration with acclaimed director Youssef Chahine.',
+  ),
+  LifeMilestone(
+    year: '1988',
+    category: BioCategory.cinema,
+    titleAr: 'مسرحية الملك هو الملك ولقب الكينج',
+    titleEn: 'El Malek Howa El Malek ("The King")',
+    descriptionAr:
+        'عرض مسرحي شهير ارتبط به لقبه الفني المحبب «الملك» أو «الكينج».',
+    descriptionEn:
+        'Iconic stage performance that cemented his lifelong nickname "The King."',
+  ),
+  LifeMilestone(
+    year: '1997',
+    category: BioCategory.cinema,
+    titleAr: 'فيلم المصير وعلي صوتك بالغنا',
+    titleEn: 'Destiny Film & Ali Sotak Bel Ghena',
+    descriptionAr: 'أيقونة غنائية ارتبطت بحرية الفكر والإبداع.',
+    descriptionEn: 'A landmark anthem celebrating freedom of thought and music.',
+  ),
+  LifeMilestone(
+    year: '1998',
+    category: BioCategory.cinema,
+    titleAr: 'أغاني مسلسل بكار',
+    titleEn: 'Bakkar TV Series Theme',
+    descriptionAr:
+        'قدّم تتر المسلسل النوبي الشهير وارتبطت أغانيه بذاكرة أجيال من الأطفال.',
+    descriptionEn:
+        'Brought Nubian culture to generations of Egyptian children through animation.',
+  ),
+  LifeMilestone(
+    year: '2001–2008',
+    category: BioCategory.global,
+    titleAr: 'عصر الألبومات الذهبية',
+    titleEn: 'Golden 2000s Albums',
+    descriptionAr:
+        'أنا قلبي مساكن شعبية، الأرض... السلام، أحمر شفايف، إمبارح كان عمري عشرين، وطعم البيوت.',
+    descriptionEn:
+        'Masaken Shabya, El Ard El Salam, Ahmar Shafayef, Embareh Kan Omry Eshren, and Ta\'m El Beyout.',
+  ),
+  LifeMilestone(
+    year: '2003–2010',
+    category: BioCategory.global,
+    titleAr: 'جولات برلين وليفربول',
+    titleEn: 'Berlin & Liverpool Concerts',
+    descriptionAr:
+        'حفلات عالمية في بيت ثقافات العالم ببرلين وقاعة ليفربول الفيلهارمونية.',
+    descriptionEn:
+        'International shows at Berlin’s HKW and Liverpool Philharmonic Hall.',
+  ),
+  LifeMilestone(
+    year: '2011–2016',
+    category: BioCategory.global,
+    titleAr: 'إزاي ويا أهل العرب ومسلسل المغني',
+    titleEn: 'Ezzay, Ahl El Arab & Al-Moghani',
+    descriptionAr:
+        'أغنية «إزاي» (2011)، ألبوم «يا أهل العرب والطرب» (2012)، ومسلسل «المغني» و«القاهرة» (2016).',
+    descriptionEn:
+        '"Ezzay" (2011), "Ya Ahl El Arab Wel Tarab" (2012), TV series "Al-Moghani," and "Al Qahira" (2016).',
+  ),
+  LifeMilestone(
+    year: '2021–2025',
+    category: BioCategory.farewell,
+    titleAr: 'باب الجمال ولِلّي وضيّ',
+    titleEn: 'Bab El Jamal, Lelly & Day',
+    descriptionAr:
+        'ميني ألبوم «باب الجمال» (2021)، «لِلّي» (2022)، وحفلات جدة والعلمين، وفيلم «ضيّ» و«كلام فرسان» (2025).',
+    descriptionEn:
+        '"Bab El Jamal" (2021), "Lelly" (2022), Jeddah & Alamein concerts, "Day" and "Kalam Forsan" (2025).',
+  ),
+  LifeMilestone(
+    year: '2026',
+    category: BioCategory.farewell,
+    titleAr: 'الرحيل وتخليد الإرث',
+    titleEn: 'Farewell & Eternal Legacy',
+    descriptionAr:
+        'رحل في 21 ديسمبر 2026 عن عمر ناهز 72 عامًا بمدينة السادس من أكتوبر، وبقي صوته حيًا في قلوب الملايين.',
+    descriptionEn:
+        'Passed away on December 21, 2026 at age 72 in 6th of October City, remembered forever across the Arab world.',
+  ),
+];

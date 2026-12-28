@@ -1,18 +1,15 @@
+import 'dart:math';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'data/mounir_data.dart';
+import 'widgets/clip_player_page.dart';
 
 void main() {
   runApp(const ManayraApp());
 }
-
-const List<double> _grayscaleMatrix = <double>[
-  0.2126, 0.7152, 0.0722, 0, 0, //
-  0.2126, 0.7152, 0.0722, 0, 0,
-  0.2126, 0.7152, 0.0722, 0, 0,
-  0, 0, 0, 1, 0,
-];
 
 class ManayraApp extends StatefulWidget {
   const ManayraApp({super.key});
@@ -75,11 +72,35 @@ class _ManayraAppState extends State<ManayraApp> {
   }
 }
 
-class _SongWithAlbum {
-  const _SongWithAlbum({required this.song, required this.album});
+class _BrandBadge extends StatelessWidget {
+  const _BrandBadge({this.size = 34});
 
-  final MounirSong song;
-  final MounirAlbum album;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme colors = Theme.of(context).colorScheme;
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: <Color>[
+            colors.primary,
+            colors.tertiary,
+          ],
+        ),
+        borderRadius: BorderRadius.circular(size * 0.32),
+      ),
+      child: Icon(
+        Icons.music_note_rounded,
+        size: size * 0.56,
+        color: colors.onPrimary,
+      ),
+    );
+  }
 }
 
 class ManayraHomePage extends StatefulWidget {
@@ -106,8 +127,12 @@ class _ManayraHomePageState extends State<ManayraHomePage> {
     'shababeek_1',
     'shababeek_2',
     'masaken_2',
+    'single_2',
     'taam_1',
   };
+
+  ClipEntry? _activeClip;
+  List<ClipEntry> _activeQueue = kMounirClips;
 
   void _toggleFavorite(String songId) {
     setState(() {
@@ -117,6 +142,171 @@ class _ManayraHomePageState extends State<ManayraHomePage> {
         _favoriteSongIds.add(songId);
       }
     });
+  }
+
+  void _openClipPlayer(List<ClipEntry> queue, int index) {
+    if (queue.isEmpty) return;
+    final int safeIndex = index.clamp(0, queue.length - 1);
+    setState(() {
+      _activeQueue = queue;
+      _activeClip = queue[safeIndex];
+    });
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (BuildContext context) => ClipPlayerPage(
+          queue: queue,
+          initialIndex: safeIndex,
+          isArabic: widget.isArabic,
+          favoriteSongIds: _favoriteSongIds,
+          onToggleFavorite: _toggleFavorite,
+          onClipChanged: (ClipEntry clip) {
+            if (mounted) {
+              setState(() => _activeClip = clip);
+            }
+          },
+        ),
+      ),
+    );
+  }
+
+  void _playShuffle(List<ClipEntry> clips) {
+    if (clips.isEmpty) return;
+    final List<ClipEntry> shuffled = List<ClipEntry>.from(clips)
+      ..shuffle(Random());
+    _openClipPlayer(shuffled, 0);
+  }
+
+  Future<void> _openSongOnYouTube(MounirSong song) async {
+    final Uri uri = Uri.parse(song.youtubeWatchUrl);
+    await launchUrl(uri, mode: LaunchMode.externalApplication);
+  }
+
+  void _showSongSheet(
+    BuildContext context,
+    MounirSong song,
+    MounirAlbum album,
+  ) {
+    final bool ar = widget.isArabic;
+    final ColorScheme colors = Theme.of(context).colorScheme;
+    final bool isFav = _favoriteSongIds.contains(song.id);
+    final String? note = song.note(ar);
+    final String year = song.yearOverride ?? album.year;
+    final String copyText = ar
+        ? 'محمد منير - ${song.titleAr} (${album.titleAr})'
+        : 'Mohamed Mounir - ${song.titleEn} (${album.titleEn})';
+
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (BuildContext sheetContext) {
+        return Directionality(
+          textDirection: ar ? TextDirection.rtl : TextDirection.ltr,
+          child: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  if (song.hasClip) ...<Widget>[
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(14),
+                      child: AspectRatio(
+                        aspectRatio: 16 / 9,
+                        child: ClipThumbnailImage(url: song.thumbnailUrl),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                  ],
+                  Text(
+                    song.title(ar),
+                    style: Theme.of(sheetContext)
+                        .textTheme
+                        .titleLarge
+                        ?.copyWith(fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    '${album.title(ar)} • $year',
+                    style: TextStyle(color: colors.onSurfaceVariant),
+                  ),
+                  if (note != null) ...<Widget>[
+                    const SizedBox(height: 6),
+                    Text(
+                      note,
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: colors.primary,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 18),
+                  Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: FilledButton.icon(
+                          onPressed: () {
+                            Navigator.of(sheetContext).pop();
+                            if (song.hasClip) {
+                              final List<ClipEntry> all = kMounirClips;
+                              final int idx = all.indexWhere(
+                                (ClipEntry c) => c.song.id == song.id,
+                              );
+                              _openClipPlayer(all, idx >= 0 ? idx : 0);
+                            } else {
+                              _openSongOnYouTube(song);
+                            }
+                          },
+                          icon: const Icon(Icons.play_arrow_rounded),
+                          label: Text(
+                            song.hasClip
+                                ? (ar ? 'تشغيل الكليب' : 'Play Clip')
+                                : (ar ? 'بحث على يوتيوب' : 'Play on YouTube'),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      IconButton.filledTonal(
+                        tooltip: ar ? 'نسخ الاسم' : 'Copy title',
+                        onPressed: () {
+                          Clipboard.setData(ClipboardData(text: copyText));
+                          Navigator.of(sheetContext).pop();
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                ar ? 'تم نسخ: $copyText' : 'Copied: $copyText',
+                              ),
+                            ),
+                          );
+                        },
+                        icon: const Icon(Icons.copy_rounded),
+                      ),
+                      const SizedBox(width: 4),
+                      IconButton.filledTonal(
+                        tooltip: ar
+                            ? (isFav ? 'إزالة من المفضلة' : 'إضافة للمفضلة')
+                            : (isFav ? 'Remove favorite' : 'Add to favorites'),
+                        onPressed: () {
+                          _toggleFavorite(song.id);
+                          Navigator.of(sheetContext).pop();
+                        },
+                        icon: Icon(
+                          isFav
+                              ? Icons.favorite_rounded
+                              : Icons.favorite_border_rounded,
+                          color: isFav ? colors.error : null,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
   }
 
   void _showAboutSheet(BuildContext context) {
@@ -137,14 +327,7 @@ class _ManayraHomePageState extends State<ManayraHomePage> {
                 children: <Widget>[
                   Row(
                     children: <Widget>[
-                      ClipOval(
-                        child: Image.asset(
-                          'assets/images/app_icon.png',
-                          width: 48,
-                          height: 48,
-                          fit: BoxFit.cover,
-                        ),
-                      ),
+                      const _BrandBadge(size: 46),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(
@@ -179,155 +362,18 @@ class _ManayraHomePageState extends State<ManayraHomePage> {
                   const SizedBox(height: 14),
                   Text(
                     ar
-                        ? 'تطبيق تكريمي بسيط يجمع صور الفنان الراحل محمد منير ودليلًا موثقًا لأشهر ألبوماته وأغانيه بالعربية والإنجليزية، مع دعم الوضع الداكن والفاتح.'
-                        : 'A simple tribute app featuring photos of the late Egyptian icon Mohamed Mounir ("The King") and a curated bilingual guide to his albums and songs, with Dark & Light themes.',
+                        ? 'تطبيق تفاعلي يضم أشهر كليبات محمد منير مع صورها الحقيقية ومشغّل مدمج عبر يوتيوب، إلى جانب دليل الألبومات وقصة حياته الكاملة ومحطاته الزمنية بالعربية والإنجليزية.'
+                        : 'An interactive tribute app featuring Mohamed Mounir’s official clips with their real thumbnails and in-app YouTube playback, plus his albums, full life story, and milestones in Arabic and English.',
                     style: Theme.of(sheetContext).textTheme.bodyMedium,
                   ),
                   const SizedBox(height: 12),
                   Text(
                     ar
-                        ? 'ملاحظة: التطبيق لا يتضمن ملفات صوتية محفوظة احترامًا لحقوق الملكية، ويمكنك نسخ اسم أي أغنية والألبوم للبحث عنها في منصتك المفضلة.'
-                        : 'Note: Audio files are not bundled in respect of copyrights. Tap any song to view its album details and copy its title for easy lookup on your favorite streaming platform.',
+                        ? 'ملاحظة: يتم عرض صور الكليبات وتشغيل الفيديو مباشرة من القنوات الرسمية عبر يوتيوب احترامًا لحقوق الملكية، دون تضمين ملفات صوتية داخل التطبيق.'
+                        : 'Note: Clip thumbnails and video playback stream directly from YouTube in respect of copyrights; no audio files are bundled inside the app.',
                     style: Theme.of(sheetContext).textTheme.bodySmall?.copyWith(
                       color: colors.onSurfaceVariant,
                     ),
-                  ),
-                  const SizedBox(height: 12),
-                  const Divider(),
-                  const SizedBox(height: 8),
-                  Text(
-                    ar
-                        ? 'مصادر الصور: ويكيميديا كومنز (Euku • Alaa Helaly • IssamBarhoumi)'
-                        : 'Photo credits: Wikimedia Commons (Euku • Alaa Helaly • IssamBarhoumi)',
-                    style: Theme.of(sheetContext).textTheme.bodySmall?.copyWith(
-                      color: colors.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  void _showSongSheet(BuildContext context, MounirSong song, MounirAlbum album) {
-    final bool ar = widget.isArabic;
-    final ColorScheme colors = Theme.of(context).colorScheme;
-    final bool isFav = _favoriteSongIds.contains(song.id);
-    final String? note = song.note(ar);
-    final String copyText = ar
-        ? 'محمد منير - ${song.titleAr} (${album.titleAr})'
-        : 'Mohamed Mounir - ${song.titleEn} (${album.titleEn})';
-
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      builder: (BuildContext sheetContext) {
-        return Directionality(
-          textDirection: ar ? TextDirection.rtl : TextDirection.ltr,
-          child: SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Row(
-                    children: <Widget>[
-                      Container(
-                        width: 48,
-                        height: 48,
-                        decoration: BoxDecoration(
-                          color: colors.primaryContainer,
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: Icon(
-                          Icons.music_note_rounded,
-                          color: colors.onPrimaryContainer,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            Text(
-                              song.title(ar),
-                              style: Theme.of(sheetContext)
-                                  .textTheme
-                                  .titleLarge
-                                  ?.copyWith(fontWeight: FontWeight.bold),
-                            ),
-                            Text(
-                              ar ? 'محمد منير' : 'Mohamed Mounir',
-                              style: TextStyle(color: colors.onSurfaceVariant),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  _InfoRow(
-                    icon: Icons.album_outlined,
-                    label: ar ? 'الألبوم' : 'Album',
-                    value: album.title(ar),
-                  ),
-                  const SizedBox(height: 8),
-                  _InfoRow(
-                    icon: Icons.calendar_today_outlined,
-                    label: ar ? 'السنة' : 'Year',
-                    value: album.year,
-                  ),
-                  if (note != null) ...<Widget>[
-                    const SizedBox(height: 8),
-                    _InfoRow(
-                      icon: Icons.info_outline,
-                      label: ar ? 'تفاصيل' : 'Note',
-                      value: note,
-                    ),
-                  ],
-                  const SizedBox(height: 20),
-                  Row(
-                    children: <Widget>[
-                      Expanded(
-                        child: FilledButton.icon(
-                          onPressed: () {
-                            Clipboard.setData(ClipboardData(text: copyText));
-                            Navigator.of(sheetContext).pop();
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  ar
-                                      ? 'تم نسخ: $copyText'
-                                      : 'Copied: $copyText',
-                                ),
-                              ),
-                            );
-                          },
-                          icon: const Icon(Icons.copy_rounded),
-                          label: Text(ar ? 'نسخ اسم الأغنية' : 'Copy Song Name'),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      IconButton.filledTonal(
-                        tooltip: ar
-                            ? (isFav ? 'إزالة من المفضلة' : 'إضافة للمفضلة')
-                            : (isFav ? 'Remove favorite' : 'Add to favorites'),
-                        onPressed: () {
-                          _toggleFavorite(song.id);
-                          Navigator.of(sheetContext).pop();
-                        },
-                        icon: Icon(
-                          isFav
-                              ? Icons.favorite_rounded
-                              : Icons.favorite_border_rounded,
-                          color: isFav ? colors.error : null,
-                        ),
-                      ),
-                    ],
                   ),
                 ],
               ),
@@ -342,20 +388,14 @@ class _ManayraHomePageState extends State<ManayraHomePage> {
   Widget build(BuildContext context) {
     final bool ar = widget.isArabic;
     final ColorScheme colors = Theme.of(context).colorScheme;
+    final ClipEntry? active = _activeClip;
 
     return Scaffold(
       appBar: AppBar(
         titleSpacing: 16,
         title: Row(
           children: <Widget>[
-            ClipOval(
-              child: Image.asset(
-                'assets/images/app_icon.png',
-                width: 34,
-                height: 34,
-                fit: BoxFit.cover,
-              ),
-            ),
+            const _BrandBadge(size: 34),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
@@ -370,7 +410,7 @@ class _ManayraHomePageState extends State<ManayraHomePage> {
                     ),
                   ),
                   Text(
-                    ar ? 'محمد منير • الكينج' : 'Mohamed Mounir • The King',
+                    ar ? 'الكينج • كليبات وحكاية عمر' : 'The King • Clips & Legacy',
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 11,
@@ -413,44 +453,89 @@ class _ManayraHomePageState extends State<ManayraHomePage> {
         ],
       ),
       body: SafeArea(
-        child: IndexedStack(
-          index: _selectedTab,
+        child: Column(
           children: <Widget>[
-            _PhotosTab(isArabic: ar),
-            _AlbumsTab(
-              isArabic: ar,
-              favoriteSongIds: _favoriteSongIds,
-              onToggleFavorite: _toggleFavorite,
-              onSelectSong: (MounirSong song, MounirAlbum album) =>
-                  _showSongSheet(context, song, album),
+            Expanded(
+              child: IndexedStack(
+                index: _selectedTab,
+                children: <Widget>[
+                  _ClipsTab(
+                    isArabic: ar,
+                    favoriteSongIds: _favoriteSongIds,
+                    activeSongId: active?.song.id,
+                    onToggleFavorite: _toggleFavorite,
+                    onPlayClip: _openClipPlayer,
+                    onShuffleAll: _playShuffle,
+                  ),
+                  _AlbumsTab(
+                    isArabic: ar,
+                    favoriteSongIds: _favoriteSongIds,
+                    onToggleFavorite: _toggleFavorite,
+                    onSelectSong: (MounirSong song, MounirAlbum album) =>
+                        _showSongSheet(context, song, album),
+                    onPlayClipById: (String songId) {
+                      final List<ClipEntry> all = kMounirClips;
+                      final int idx = all.indexWhere(
+                        (ClipEntry c) => c.song.id == songId,
+                      );
+                      if (idx >= 0) _openClipPlayer(all, idx);
+                    },
+                  ),
+                  _BiographyTab(isArabic: ar),
+                  _FavoritesTab(
+                    isArabic: ar,
+                    favoriteSongIds: _favoriteSongIds,
+                    onToggleFavorite: _toggleFavorite,
+                    onSelectSong: (MounirSong song, MounirAlbum album) =>
+                        _showSongSheet(context, song, album),
+                    onPlayQueue: _openClipPlayer,
+                  ),
+                ],
+              ),
             ),
-            _FavoritesTab(
-              isArabic: ar,
-              favoriteSongIds: _favoriteSongIds,
-              onToggleFavorite: _toggleFavorite,
-              onSelectSong: (MounirSong song, MounirAlbum album) =>
-                  _showSongSheet(context, song, album),
-            ),
+            if (active != null)
+              _MiniPlayerBar(
+                entry: active,
+                isArabic: ar,
+                onTap: () {
+                  final int idx = _activeQueue.indexWhere(
+                    (ClipEntry c) => c.song.id == active.song.id,
+                  );
+                  _openClipPlayer(_activeQueue, idx >= 0 ? idx : 0);
+                },
+                onClose: () => setState(() => _activeClip = null),
+                onNext: () {
+                  final int idx = _activeQueue.indexWhere(
+                    (ClipEntry c) => c.song.id == active.song.id,
+                  );
+                  final int nextIdx =
+                      idx >= 0 ? (idx + 1) % _activeQueue.length : 0;
+                  _openClipPlayer(_activeQueue, nextIdx);
+                },
+              ),
           ],
         ),
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedTab,
         onDestinationSelected: (int idx) {
-          setState(() {
-            _selectedTab = idx;
-          });
+          setState(() => _selectedTab = idx);
         },
         destinations: <NavigationDestination>[
           NavigationDestination(
-            icon: const Icon(Icons.photo_library_outlined),
-            selectedIcon: const Icon(Icons.photo_library_rounded),
-            label: ar ? 'الصور' : 'Photos',
+            icon: const Icon(Icons.play_circle_outline_rounded),
+            selectedIcon: const Icon(Icons.play_circle_rounded),
+            label: ar ? 'الكليبات' : 'Clips',
           ),
           NavigationDestination(
             icon: const Icon(Icons.library_music_outlined),
             selectedIcon: const Icon(Icons.library_music_rounded),
-            label: ar ? 'الأغاني' : 'Songs',
+            label: ar ? 'الألبومات' : 'Albums',
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.auto_stories_outlined),
+            selectedIcon: const Icon(Icons.auto_stories_rounded),
+            label: ar ? 'السيرة' : 'Story',
           ),
           NavigationDestination(
             icon: Badge(
@@ -471,291 +556,505 @@ class _ManayraHomePageState extends State<ManayraHomePage> {
   }
 }
 
-class _InfoRow extends StatelessWidget {
-  const _InfoRow({
-    required this.icon,
-    required this.label,
-    required this.value,
+class _MiniPlayerBar extends StatelessWidget {
+  const _MiniPlayerBar({
+    required this.entry,
+    required this.isArabic,
+    required this.onTap,
+    required this.onNext,
+    required this.onClose,
   });
 
-  final IconData icon;
-  final String label;
-  final String value;
+  final ClipEntry entry;
+  final bool isArabic;
+  final VoidCallback onTap;
+  final VoidCallback onNext;
+  final VoidCallback onClose;
 
   @override
   Widget build(BuildContext context) {
     final ColorScheme colors = Theme.of(context).colorScheme;
-    return Row(
-      children: <Widget>[
-        Icon(icon, size: 18, color: colors.primary),
-        const SizedBox(width: 8),
-        Text(
-          '$label: ',
-          style: TextStyle(
-            fontWeight: FontWeight.w600,
-            color: colors.onSurfaceVariant,
+    return Material(
+      color: colors.surfaceContainerHigh,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          decoration: BoxDecoration(
+            border: Border(
+              top: BorderSide(color: colors.primary.withValues(alpha: 0.45)),
+            ),
+          ),
+          child: Row(
+            children: <Widget>[
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: SizedBox(
+                  width: 58,
+                  height: 36,
+                  child: ClipThumbnailImage(
+                    url: entry.song.thumbnailUrl,
+                    compact: true,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Text(
+                      entry.song.title(isArabic),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13,
+                      ),
+                    ),
+                    Text(
+                      '${entry.album.title(isArabic)} • ${entry.displayYear}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              IconButton(
+                tooltip: isArabic ? 'الكليب التالي' : 'Next clip',
+                onPressed: onNext,
+                icon: Icon(
+                  isArabic
+                      ? Icons.skip_previous_rounded
+                      : Icons.skip_next_rounded,
+                ),
+              ),
+              IconButton(
+                tooltip: isArabic ? 'تشغيل' : 'Open player',
+                onPressed: onTap,
+                icon: Icon(
+                  Icons.play_arrow_rounded,
+                  color: colors.primary,
+                ),
+              ),
+              IconButton(
+                tooltip: isArabic ? 'إغلاق' : 'Close',
+                onPressed: onClose,
+                icon: const Icon(Icons.close_rounded, size: 18),
+              ),
+            ],
           ),
         ),
-        Expanded(
-          child: Text(
-            value,
-            style: const TextStyle(fontWeight: FontWeight.w600),
-          ),
-        ),
-      ],
+      ),
     );
   }
 }
 
-class _PhotosTab extends StatefulWidget {
-  const _PhotosTab({required this.isArabic});
+class _ClipsTab extends StatefulWidget {
+  const _ClipsTab({
+    required this.isArabic,
+    required this.favoriteSongIds,
+    required this.activeSongId,
+    required this.onToggleFavorite,
+    required this.onPlayClip,
+    required this.onShuffleAll,
+  });
 
   final bool isArabic;
+  final Set<String> favoriteSongIds;
+  final String? activeSongId;
+  final ValueChanged<String> onToggleFavorite;
+  final void Function(List<ClipEntry> queue, int index) onPlayClip;
+  final ValueChanged<List<ClipEntry>> onShuffleAll;
 
   @override
-  State<_PhotosTab> createState() => _PhotosTabState();
+  State<_ClipsTab> createState() => _ClipsTabState();
 }
 
-class _PhotosTabState extends State<_PhotosTab> {
-  late final PageController _pageController;
-  final List<TransformationController> _zoomControllers =
-      List<TransformationController>.generate(
-        kMounirPhotos.length,
-        (_) => TransformationController(),
-      );
-
-  int _currentIndex = 0;
-  bool _isGrayscale = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _pageController = PageController();
-  }
+class _ClipsTabState extends State<_ClipsTab> {
+  final TextEditingController _searchController = TextEditingController();
+  String _query = '';
+  SongEra _selectedEra = SongEra.all;
 
   @override
   void dispose() {
-    _pageController.dispose();
-    for (final TransformationController c in _zoomControllers) {
-      c.dispose();
-    }
+    _searchController.dispose();
     super.dispose();
   }
 
-  void _goToPage(int index) {
-    final int target = index.clamp(0, kMounirPhotos.length - 1);
-    _pageController.animateToPage(
-      target,
-      duration: const Duration(milliseconds: 280),
-      curve: Curves.easeOutCubic,
-    );
-  }
-
-  void _toggleDoubleTapZoom(int index) {
-    final TransformationController controller = _zoomControllers[index];
-    if (controller.value != Matrix4.identity()) {
-      controller.value = Matrix4.identity();
-    } else {
-      controller.value = Matrix4.diagonal3Values(2.0, 2.0, 1.0);
+  String _eraLabel(SongEra era, bool ar) {
+    switch (era) {
+      case SongEra.all:
+        return ar ? 'الكل' : 'All';
+      case SongEra.classic:
+        return ar ? '70–80' : '70s–80s';
+      case SongEra.nineties:
+        return ar ? 'التسعينيات' : '90s';
+      case SongEra.twothousands:
+        return ar ? 'الألفية' : '2000s';
+      case SongEra.modern:
+        return ar ? 'الحديثة' : '2010–25';
     }
   }
 
-  Widget _buildImage(MounirPhoto photo, bool ar) {
-    final Widget image = Image.asset(
-      photo.assetPath,
-      fit: BoxFit.contain,
-      gaplessPlayback: true,
-      semanticLabel: photo.title(ar),
-    );
-    if (!_isGrayscale) {
-      return image;
-    }
-    return ColorFiltered(
-      colorFilter: const ColorFilter.matrix(_grayscaleMatrix),
-      child: image,
-    );
+  List<ClipEntry> _filteredClips() {
+    final String q = _query.trim().toLowerCase();
+    return kMounirClips.where((ClipEntry entry) {
+      if (_selectedEra != SongEra.all && entry.era != _selectedEra) {
+        return false;
+      }
+      if (q.isEmpty) return true;
+      return entry.song.titleAr.toLowerCase().contains(q) ||
+          entry.song.titleEn.toLowerCase().contains(q) ||
+          entry.album.titleAr.toLowerCase().contains(q) ||
+          entry.album.titleEn.toLowerCase().contains(q) ||
+          entry.displayYear.toLowerCase().contains(q);
+    }).toList();
   }
 
   @override
   Widget build(BuildContext context) {
     final bool ar = widget.isArabic;
     final ColorScheme colors = Theme.of(context).colorScheme;
-    final MounirPhoto currentPhoto = kMounirPhotos[_currentIndex];
+    final List<ClipEntry> clips = _filteredClips();
 
-    return Column(
-      children: <Widget>[
-        Expanded(
+    return CustomScrollView(
+      slivers: <Widget>[
+        // Interactive hero banner (no personal photo)
+        SliverToBoxAdapter(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
             child: Container(
-              width: double.infinity,
+              padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: colors.surfaceContainerLow,
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                  color: colors.outlineVariant.withValues(alpha: 0.6),
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: <Color>[
+                    colors.primaryContainer,
+                    colors.secondaryContainer,
+                  ],
                 ),
               ),
-              clipBehavior: Clip.antiAlias,
-              child: Stack(
-                alignment: Alignment.center,
+              child: Row(
                 children: <Widget>[
-                  PageView.builder(
-                    controller: _pageController,
-                    itemCount: kMounirPhotos.length,
-                    onPageChanged: (int idx) {
-                      setState(() {
-                        _currentIndex = idx;
-                      });
-                    },
-                    itemBuilder: (BuildContext context, int idx) {
-                      return GestureDetector(
-                        onDoubleTap: () => _toggleDoubleTapZoom(idx),
-                        child: InteractiveViewer(
-                          transformationController: _zoomControllers[idx],
-                          minScale: 1.0,
-                          maxScale: 4.0,
-                          child: Center(
-                            child: _buildImage(kMounirPhotos[idx], ar),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          ar ? 'مكتبة كليبات الكينج' : "The King's Clips",
+                          style: Theme.of(context)
+                              .textTheme
+                              .titleMedium
+                              ?.copyWith(fontWeight: FontWeight.bold),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          ar
+                              ? '$totalClipsCount كليب بصورته الحقيقية • $totalSongsCount أغنية'
+                              : '$totalClipsCount official clips • $totalSongsCount songs',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: colors.onSurfaceVariant,
                           ),
                         ),
-                      );
-                    },
-                  ),
-                  Positioned(
-                    top: 12,
-                    left: ar ? 12 : null,
-                    right: ar ? null : 12,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: colors.surface.withValues(alpha: 0.85),
-                        borderRadius: BorderRadius.circular(999),
-                        border: Border.all(
-                          color: colors.outlineVariant.withValues(alpha: 0.5),
+                        const SizedBox(height: 12),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: <Widget>[
+                            FilledButton.icon(
+                              onPressed: clips.isEmpty
+                                  ? null
+                                  : () => widget.onPlayClip(clips, 0),
+                              icon: const Icon(Icons.play_arrow_rounded),
+                              label: Text(ar ? 'تشغيل الآن' : 'Play Now'),
+                            ),
+                            OutlinedButton.icon(
+                              onPressed: clips.isEmpty
+                                  ? null
+                                  : () => widget.onShuffleAll(clips),
+                              icon: const Icon(Icons.shuffle_rounded, size: 18),
+                              label: Text(ar ? 'عشوائي' : 'Shuffle'),
+                            ),
+                          ],
                         ),
-                      ),
-                      child: Text(
-                        '${_currentIndex + 1} / ${kMounirPhotos.length}',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: colors.onSurface,
-                        ),
-                      ),
+                      ],
                     ),
                   ),
-                  Positioned(
-                    top: 8,
-                    right: ar ? 8 : null,
-                    left: ar ? null : 8,
-                    child: IconButton.filledTonal(
-                      tooltip: ar
-                          ? (_isGrayscale ? 'إرجاع الألوان' : 'أبيض وأسود')
-                          : (_isGrayscale ? 'Color' : 'Black & white'),
-                      onPressed: () {
-                        setState(() {
-                          _isGrayscale = !_isGrayscale;
-                        });
-                      },
-                      icon: Icon(
-                        _isGrayscale
-                            ? Icons.filter_b_and_w_rounded
-                            : Icons.palette_outlined,
-                        color: _isGrayscale ? colors.primary : null,
-                      ),
-                    ),
-                  ),
+                  const SizedBox(width: 8),
+                  const _BrandBadge(size: 56),
                 ],
               ),
             ),
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 2),
-          child: Column(
-            children: <Widget>[
-              Text(
-                currentPhoto.title(ar),
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
+
+        // Search input
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: TextField(
+              controller: _searchController,
+              onChanged: (String v) => setState(() => _query = v),
+              decoration: InputDecoration(
+                hintText: ar
+                    ? 'ابحث عن كليب أو ألبوم أو سنة...'
+                    : 'Search clip, album, or year...',
+                prefixIcon: const Icon(Icons.search_rounded),
+                suffixIcon: _query.isNotEmpty
+                    ? IconButton(
+                        tooltip: ar ? 'مسح' : 'Clear',
+                        onPressed: () {
+                          _searchController.clear();
+                          setState(() => _query = '');
+                        },
+                        icon: const Icon(Icons.clear_rounded),
+                      )
+                    : null,
+                filled: true,
+                fillColor: colors.surfaceContainerLow,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: BorderSide.none,
+                ),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 10,
                 ),
               ),
-              const SizedBox(height: 2),
-              Text(
-                ar
-                    ? 'اسحب للتبديل بين الصور • اضغط مرتين للتكبير'
-                    : 'Swipe to browse • Double-tap to zoom',
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: colors.onSurfaceVariant,
-                ),
-              ),
-            ],
+            ),
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: <Widget>[
-              IconButton.filledTonal(
-                tooltip: ar ? 'الصورة السابقة' : 'Previous photo',
-                onPressed: _currentIndex > 0
-                    ? () => _goToPage(_currentIndex - 1)
-                    : null,
-                icon: Icon(ar ? Icons.chevron_right : Icons.chevron_left),
+
+        // Era Filter Chips
+        SliverToBoxAdapter(
+          child: SizedBox(
+            height: 44,
+            child: ListView.separated(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              scrollDirection: Axis.horizontal,
+              itemCount: SongEra.values.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 8),
+              itemBuilder: (BuildContext context, int i) {
+                final SongEra era = SongEra.values[i];
+                final bool selected = era == _selectedEra;
+                return FilterChip(
+                  label: Text(_eraLabel(era, ar)),
+                  selected: selected,
+                  onSelected: (_) => setState(() => _selectedEra = era),
+                );
+              },
+            ),
+          ),
+        ),
+
+        const SliverToBoxAdapter(child: SizedBox(height: 8)),
+
+        if (clips.isEmpty)
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: Center(
+              child: Text(
+                ar ? 'لا توجد كليبات مطابقة' : 'No matching clips',
+                style: Theme.of(context).textTheme.titleMedium,
               ),
-              const SizedBox(width: 12),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: List<Widget>.generate(kMounirPhotos.length, (int idx) {
-                  final bool selected = idx == _currentIndex;
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 5),
-                    child: GestureDetector(
-                      onTap: () => _goToPage(idx),
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 220),
-                        width: selected ? 60 : 50,
-                        height: selected ? 60 : 50,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: selected
-                                ? colors.primary
-                                : colors.outlineVariant,
-                            width: selected ? 2.5 : 1,
-                          ),
-                        ),
-                        clipBehavior: Clip.antiAlias,
-                        child: Opacity(
-                          opacity: selected ? 1.0 : 0.6,
-                          child: Image.asset(
-                            kMounirPhotos[idx].assetPath,
-                            fit: BoxFit.cover,
-                          ),
-                        ),
-                      ),
+            ),
+          )
+        else
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+            sliver: SliverList.builder(
+              itemCount: clips.length,
+              itemBuilder: (BuildContext context, int index) {
+                final ClipEntry entry = clips[index];
+                final bool isFav = widget.favoriteSongIds.contains(
+                  entry.song.id,
+                );
+                final bool isActive = widget.activeSongId == entry.song.id;
+
+                return Card(
+                  margin: const EdgeInsets.only(bottom: 14),
+                  elevation: 0,
+                  color: colors.surfaceContainerLow,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(18),
+                    side: BorderSide(
+                      color: isActive
+                          ? colors.primary
+                          : colors.outlineVariant.withValues(alpha: 0.5),
+                      width: isActive ? 2 : 1,
                     ),
-                  );
-                }),
-              ),
-              const SizedBox(width: 12),
-              IconButton.filledTonal(
-                tooltip: ar ? 'الصورة التالية' : 'Next photo',
-                onPressed: _currentIndex < kMounirPhotos.length - 1
-                    ? () => _goToPage(_currentIndex + 1)
-                    : null,
-                icon: Icon(ar ? Icons.chevron_left : Icons.chevron_right),
-              ),
-            ],
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: () => widget.onPlayClip(clips, index),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        // Real clip thumbnail 16:9
+                        AspectRatio(
+                          aspectRatio: 16 / 9,
+                          child: Stack(
+                            fit: StackFit.expand,
+                            children: <Widget>[
+                              ClipThumbnailImage(url: entry.song.thumbnailUrl),
+                              DecoratedBox(
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    begin: Alignment.topCenter,
+                                    end: Alignment.bottomCenter,
+                                    colors: <Color>[
+                                      Colors.transparent,
+                                      Colors.black.withValues(alpha: 0.55),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              // Centered Play Overlay
+                              Center(
+                                child: Container(
+                                  width: 56,
+                                  height: 56,
+                                  decoration: BoxDecoration(
+                                    color: Colors.black.withValues(alpha: 0.65),
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: Colors.white.withValues(alpha: 0.9),
+                                      width: 2,
+                                    ),
+                                  ),
+                                  child: const Icon(
+                                    Icons.play_arrow_rounded,
+                                    color: Colors.white,
+                                    size: 34,
+                                  ),
+                                ),
+                              ),
+                              // Year badge
+                              Positioned(
+                                top: 10,
+                                left: ar ? 10 : null,
+                                right: ar ? null : 10,
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 4,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: Colors.black.withValues(alpha: 0.72),
+                                    borderRadius: BorderRadius.circular(999),
+                                  ),
+                                  child: Text(
+                                    entry.displayYear,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              if (isActive)
+                                Positioned(
+                                  top: 10,
+                                  right: ar ? 10 : null,
+                                  left: ar ? null : 10,
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 4,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: colors.primary,
+                                      borderRadius: BorderRadius.circular(999),
+                                    ),
+                                    child: Text(
+                                      ar ? 'يعمل الآن' : 'Playing',
+                                      style: TextStyle(
+                                        color: colors.onPrimary,
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                        // Card metadata
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(14, 10, 8, 10),
+                          child: Row(
+                            children: <Widget>[
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: <Widget>[
+                                    Text(
+                                      entry.song.title(ar),
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .titleMedium
+                                          ?.copyWith(
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      entry.album.title(ar),
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: colors.onSurfaceVariant,
+                                      ),
+                                    ),
+                                    if (entry.song.channel != null)
+                                      Text(
+                                        entry.song.channel!,
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          color: colors.primary,
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                              IconButton(
+                                tooltip: ar
+                                    ? (isFav
+                                        ? 'إزالة من المفضلة'
+                                        : 'إضافة للمفضلة')
+                                    : (isFav
+                                        ? 'Remove favorite'
+                                        : 'Add to favorites'),
+                                onPressed: () =>
+                                    widget.onToggleFavorite(entry.song.id),
+                                icon: Icon(
+                                  isFav
+                                      ? Icons.favorite_rounded
+                                      : Icons.favorite_border_rounded,
+                                  color: isFav
+                                      ? colors.error
+                                      : colors.onSurfaceVariant,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
           ),
-        ),
       ],
     );
   }
@@ -767,12 +1066,14 @@ class _AlbumsTab extends StatefulWidget {
     required this.favoriteSongIds,
     required this.onToggleFavorite,
     required this.onSelectSong,
+    required this.onPlayClipById,
   });
 
   final bool isArabic;
   final Set<String> favoriteSongIds;
   final ValueChanged<String> onToggleFavorite;
   final void Function(MounirSong song, MounirAlbum album) onSelectSong;
+  final ValueChanged<String> onPlayClipById;
 
   @override
   State<_AlbumsTab> createState() => _AlbumsTabState();
@@ -790,9 +1091,8 @@ class _AlbumsTabState extends State<_AlbumsTab> {
 
   List<MounirAlbum> _filterAlbums() {
     final String q = _query.trim().toLowerCase();
-    if (q.isEmpty) {
-      return kMounirAlbums;
-    }
+    if (q.isEmpty) return kMounirAlbums;
+
     final List<MounirAlbum> result = <MounirAlbum>[];
     for (final MounirAlbum album in kMounirAlbums) {
       final bool albumMatches =
@@ -814,6 +1114,7 @@ class _AlbumsTabState extends State<_AlbumsTab> {
             titleAr: album.titleAr,
             titleEn: album.titleEn,
             year: album.year,
+            era: album.era,
             songs: matchingSongs,
             isCollection: album.isCollection,
           ),
@@ -831,18 +1132,13 @@ class _AlbumsTabState extends State<_AlbumsTab> {
 
     return Column(
       children: <Widget>[
-        // Stats summary + search
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
           child: Column(
             children: <Widget>[
               TextField(
                 controller: _searchController,
-                onChanged: (String val) {
-                  setState(() {
-                    _query = val;
-                  });
-                },
+                onChanged: (String val) => setState(() => _query = val),
                 decoration: InputDecoration(
                   hintText: ar
                       ? 'ابحث باسم أغنية أو ألبوم أو سنة...'
@@ -853,9 +1149,7 @@ class _AlbumsTabState extends State<_AlbumsTab> {
                           tooltip: ar ? 'مسح البحث' : 'Clear search',
                           onPressed: () {
                             _searchController.clear();
-                            setState(() {
-                              _query = '';
-                            });
+                            setState(() => _query = '');
                           },
                           icon: const Icon(Icons.clear_rounded),
                         )
@@ -899,20 +1193,9 @@ class _AlbumsTabState extends State<_AlbumsTab> {
         Expanded(
           child: albums.isEmpty
               ? Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      Icon(
-                        Icons.search_off_rounded,
-                        size: 48,
-                        color: colors.onSurfaceVariant,
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        ar ? 'لا توجد نتائج مطابقة' : 'No matching results',
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                    ],
+                  child: Text(
+                    ar ? 'لا توجد نتائج مطابقة' : 'No matching results',
+                    style: Theme.of(context).textTheme.titleMedium,
                   ),
                 )
               : ListView.builder(
@@ -978,20 +1261,34 @@ class _AlbumsTabState extends State<_AlbumsTab> {
                           );
                           final String? note = song.note(ar);
                           return ListTile(
-                            onTap: () => widget.onSelectSong(song, album),
-                            dense: true,
-                            leading: CircleAvatar(
-                              radius: 14,
-                              backgroundColor: colors.surfaceContainerHighest,
-                              child: Text(
-                                '${songIdx + 1}',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  color: colors.onSurfaceVariant,
-                                ),
-                              ),
-                            ),
+                            onTap: () => song.hasClip
+                                ? widget.onPlayClipById(song.id)
+                                : widget.onSelectSong(song, album),
+                            leading: song.hasClip
+                                ? ClipRRect(
+                                    borderRadius: BorderRadius.circular(8),
+                                    child: SizedBox(
+                                      width: 60,
+                                      height: 38,
+                                      child: ClipThumbnailImage(
+                                        url: song.thumbnailUrl,
+                                        compact: true,
+                                      ),
+                                    ),
+                                  )
+                                : CircleAvatar(
+                                    radius: 16,
+                                    backgroundColor:
+                                        colors.surfaceContainerHighest,
+                                    child: Text(
+                                      '${songIdx + 1}',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w600,
+                                        color: colors.onSurfaceVariant,
+                                      ),
+                                    ),
+                                  ),
                             title: Text(
                               song.title(ar),
                               style: const TextStyle(
@@ -1006,24 +1303,52 @@ class _AlbumsTabState extends State<_AlbumsTab> {
                                       color: colors.onSurfaceVariant,
                                     ),
                                   )
-                                : null,
-                            trailing: IconButton(
-                              tooltip: ar
-                                  ? (isFav
-                                      ? 'إزالة من المفضلة'
-                                      : 'إضافة للمفضلة')
-                                  : (isFav
-                                      ? 'Remove favorite'
-                                      : 'Add to favorites'),
-                              onPressed: () => widget.onToggleFavorite(song.id),
-                              icon: Icon(
-                                isFav
-                                    ? Icons.favorite_rounded
-                                    : Icons.favorite_border_rounded,
-                                color: isFav
-                                    ? colors.error
-                                    : colors.onSurfaceVariant,
-                              ),
+                                : Text(
+                                    song.hasClip
+                                        ? (ar
+                                            ? 'اضغط لتشغيل الكليب'
+                                            : 'Tap to play clip')
+                                        : (ar
+                                            ? 'اضغط للبحث على يوتيوب'
+                                            : 'Tap to search on YouTube'),
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      color: colors.primary,
+                                    ),
+                                  ),
+                            trailing: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: <Widget>[
+                                IconButton(
+                                  tooltip: ar
+                                      ? (isFav
+                                          ? 'إزالة من المفضلة'
+                                          : 'إضافة للمفضلة')
+                                      : (isFav
+                                          ? 'Remove favorite'
+                                          : 'Add to favorites'),
+                                  onPressed: () =>
+                                      widget.onToggleFavorite(song.id),
+                                  icon: Icon(
+                                    isFav
+                                        ? Icons.favorite_rounded
+                                        : Icons.favorite_border_rounded,
+                                    color: isFav
+                                        ? colors.error
+                                        : colors.onSurfaceVariant,
+                                    size: 20,
+                                  ),
+                                ),
+                                IconButton(
+                                  tooltip: ar ? 'تفاصيل' : 'Details',
+                                  onPressed: () =>
+                                      widget.onSelectSong(song, album),
+                                  icon: const Icon(
+                                    Icons.more_vert_rounded,
+                                    size: 20,
+                                  ),
+                                ),
+                              ],
                             ),
                           );
                         }),
@@ -1037,31 +1362,350 @@ class _AlbumsTabState extends State<_AlbumsTab> {
   }
 }
 
+class _BiographyTab extends StatefulWidget {
+  const _BiographyTab({required this.isArabic});
+
+  final bool isArabic;
+
+  @override
+  State<_BiographyTab> createState() => _BiographyTabState();
+}
+
+class _BiographyTabState extends State<_BiographyTab> {
+  BioCategory _selectedCategory = BioCategory.all;
+
+  String _catLabel(BioCategory c, bool ar) {
+    switch (c) {
+      case BioCategory.all:
+        return ar ? 'الكل' : 'All';
+      case BioCategory.roots:
+        return ar ? 'النشأة' : 'Roots';
+      case BioCategory.rise:
+        return ar ? 'الانطلاقة' : 'Rise';
+      case BioCategory.cinema:
+        return ar ? 'السينما والمسرح' : 'Cinema & Stage';
+      case BioCategory.global:
+        return ar ? 'العالمية' : 'Global';
+      case BioCategory.farewell:
+        return ar ? 'السنوات الأخيرة' : 'Final Years';
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bool ar = widget.isArabic;
+    final ColorScheme colors = Theme.of(context).colorScheme;
+    final List<BioChapter> chapters = kBioChapters
+        .where(
+          (BioChapter c) =>
+              _selectedCategory == BioCategory.all ||
+              c.category == _selectedCategory,
+        )
+        .toList();
+    final List<LifeMilestone> milestones = kLifeMilestones
+        .where(
+          (LifeMilestone m) =>
+              _selectedCategory == BioCategory.all ||
+              m.category == _selectedCategory,
+        )
+        .toList();
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+      children: <Widget>[
+        // Tribute Header (no personal photo inside the app)
+        Container(
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: <Color>[
+                colors.primaryContainer,
+                colors.tertiaryContainer,
+              ],
+            ),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(
+                ar
+                    ? 'محمد منير أبا زيد جبريل متولي'
+                    : 'Mohamed Mounir Aba Zeid Gibril Metwally',
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Wrap(
+                spacing: 8,
+                runSpacing: 6,
+                children: <Widget>[
+                  Chip(
+                    avatar: const Icon(Icons.cake_outlined, size: 16),
+                    label: Text(
+                      ar ? '10 أكتوبر 1954' : 'Oct 10, 1954',
+                      style: const TextStyle(fontSize: 12),
+                    ),
+                    visualDensity: VisualDensity.compact,
+                  ),
+                  Chip(
+                    avatar: const Icon(Icons.location_on_outlined, size: 16),
+                    label: Text(
+                      ar ? 'منشية النوبة، أسوان' : 'Manshiyat Al-Nuba, Aswan',
+                      style: const TextStyle(fontSize: 12),
+                    ),
+                    visualDensity: VisualDensity.compact,
+                  ),
+                  Chip(
+                    avatar: const Icon(Icons.star_outline_rounded, size: 16),
+                    label: Text(
+                      ar ? 'الكينج • 21 ديسمبر 2026' : 'The King • Dec 21, 2026',
+                      style: const TextStyle(fontSize: 12),
+                    ),
+                    visualDensity: VisualDensity.compact,
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+
+        // Interactive Category Filters
+        SizedBox(
+          height: 42,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: BioCategory.values.length,
+            separatorBuilder: (_, _) => const SizedBox(width: 8),
+            itemBuilder: (BuildContext context, int i) {
+              final BioCategory cat = BioCategory.values[i];
+              return FilterChip(
+                label: Text(_catLabel(cat, ar)),
+                selected: cat == _selectedCategory,
+                onSelected: (_) => setState(() => _selectedCategory = cat),
+              );
+            },
+          ),
+        ),
+        const SizedBox(height: 14),
+
+        // Story Chapters
+        Text(
+          ar ? 'قصة حياته' : 'Full Life Story',
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: 8),
+        for (int i = 0; i < chapters.length; i++)
+          Card(
+            key: ValueKey<String>(chapters[i].id),
+            margin: const EdgeInsets.only(bottom: 10),
+            elevation: 0,
+            color: colors.surfaceContainerLow,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+              side: BorderSide(
+                color: colors.outlineVariant.withValues(alpha: 0.5),
+              ),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: ExpansionTile(
+              initiallyExpanded: i == 0,
+              shape: const Border(),
+              collapsedShape: const Border(),
+              title: Text(
+                chapters[i].title(ar),
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+              subtitle: Text(
+                chapters[i].period(ar),
+                style: TextStyle(
+                  fontSize: 12,
+                  color: colors.primary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              children: <Widget>[
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        chapters[i].summary(ar),
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        chapters[i].details(ar),
+                        style: TextStyle(
+                          height: 1.55,
+                          color: colors.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+        const SizedBox(height: 14),
+
+        // Milestones Timeline
+        Text(
+          ar ? 'محطات حياته (1954 – 2026)' : 'Life Milestones (1954 – 2026)',
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: 10),
+        for (int i = 0; i < milestones.length; i++)
+          _MilestoneTile(
+            milestone: milestones[i],
+            isArabic: ar,
+            isLast: i == milestones.length - 1,
+          ),
+      ],
+    );
+  }
+}
+
+class _MilestoneTile extends StatelessWidget {
+  const _MilestoneTile({
+    required this.milestone,
+    required this.isArabic,
+    required this.isLast,
+  });
+
+  final LifeMilestone milestone;
+  final bool isArabic;
+  final bool isLast;
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme colors = Theme.of(context).colorScheme;
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          SizedBox(
+            width: 28,
+            child: Column(
+              children: <Widget>[
+                Container(
+                  width: 14,
+                  height: 14,
+                  margin: const EdgeInsets.only(top: 14),
+                  decoration: BoxDecoration(
+                    color: colors.primary,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                if (!isLast)
+                  Expanded(
+                    child: Container(
+                      width: 2,
+                      color: colors.outlineVariant,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: Card(
+              margin: const EdgeInsets.only(bottom: 10),
+              elevation: 0,
+              color: colors.surfaceContainerLow,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+                side: BorderSide(
+                  color: colors.outlineVariant.withValues(alpha: 0.45),
+                ),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: colors.primaryContainer,
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Text(
+                        milestone.year,
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                          color: colors.onPrimaryContainer,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      milestone.title(isArabic),
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      milestone.description(isArabic),
+                      style: TextStyle(
+                        fontSize: 13,
+                        height: 1.4,
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _FavoritesTab extends StatelessWidget {
   const _FavoritesTab({
     required this.isArabic,
     required this.favoriteSongIds,
     required this.onToggleFavorite,
     required this.onSelectSong,
+    required this.onPlayQueue,
   });
 
   final bool isArabic;
   final Set<String> favoriteSongIds;
   final ValueChanged<String> onToggleFavorite;
   final void Function(MounirSong song, MounirAlbum album) onSelectSong;
+  final void Function(List<ClipEntry> queue, int index) onPlayQueue;
 
   @override
   Widget build(BuildContext context) {
     final bool ar = isArabic;
     final ColorScheme colors = Theme.of(context).colorScheme;
-    final List<_SongWithAlbum> favorites = <_SongWithAlbum>[];
+    final List<ClipEntry> favorites = <ClipEntry>[];
     for (final MounirAlbum album in kMounirAlbums) {
       for (final MounirSong song in album.songs) {
         if (favoriteSongIds.contains(song.id)) {
-          favorites.add(_SongWithAlbum(song: song, album: album));
+          favorites.add(ClipEntry(song: song, album: album));
         }
       }
     }
+
+    final List<ClipEntry> playableFavorites =
+        favorites.where((ClipEntry c) => c.song.hasClip).toList();
 
     if (favorites.isEmpty) {
       return Center(
@@ -1085,8 +1729,8 @@ class _FavoritesTab extends StatelessWidget {
               const SizedBox(height: 6),
               Text(
                 ar
-                    ? 'اضغط على أيقونة القلب بجانب أي أغنية في تبويب الأغاني لإضافتها هنا.'
-                    : 'Tap the heart icon next to any song in the Songs tab to save it here.',
+                    ? 'اضغط على أيقونة القلب بجانب أي كليب أو أغنية لحفظها هنا.'
+                    : 'Tap the heart icon next to any clip or song to save it here.',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: colors.onSurfaceVariant),
               ),
@@ -1096,51 +1740,83 @@ class _FavoritesTab extends StatelessWidget {
       );
     }
 
-    return ListView.builder(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
-      itemCount: favorites.length,
-      itemBuilder: (BuildContext context, int index) {
-        final _SongWithAlbum item = favorites[index];
-        return Card(
-          margin: const EdgeInsets.only(bottom: 10),
-          elevation: 0,
-          color: colors.surfaceContainerLow,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-            side: BorderSide(
-              color: colors.outlineVariant.withValues(alpha: 0.5),
+    return Column(
+      children: <Widget>[
+        if (playableFavorites.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+            child: Row(
+              children: <Widget>[
+                Expanded(
+                  child: FilledButton.icon(
+                    onPressed: () => onPlayQueue(playableFavorites, 0),
+                    icon: const Icon(Icons.play_arrow_rounded),
+                    label: Text(
+                      ar
+                          ? 'تشغيل المفضلة (${playableFavorites.length})'
+                          : 'Play Favorites (${playableFavorites.length})',
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
-          child: ListTile(
-            onTap: () => onSelectSong(item.song, item.album),
-            leading: Container(
-              width: 42,
-              height: 42,
-              decoration: BoxDecoration(
-                color: colors.primaryContainer,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Icon(
-                Icons.music_note_rounded,
-                color: colors.onPrimaryContainer,
-              ),
-            ),
-            title: Text(
-              item.song.title(ar),
-              style: const TextStyle(fontWeight: FontWeight.bold),
-            ),
-            subtitle: Text(
-              '${item.album.title(ar)} • ${item.album.year}',
-              style: TextStyle(fontSize: 12, color: colors.onSurfaceVariant),
-            ),
-            trailing: IconButton(
-              tooltip: ar ? 'إزالة من المفضلة' : 'Remove favorite',
-              onPressed: () => onToggleFavorite(item.song.id),
-              icon: Icon(Icons.favorite_rounded, color: colors.error),
-            ),
+        Expanded(
+          child: ListView.builder(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
+            itemCount: favorites.length,
+            itemBuilder: (BuildContext context, int index) {
+              final ClipEntry item = favorites[index];
+              final int playableIdx = playableFavorites.indexWhere(
+                (ClipEntry c) => c.song.id == item.song.id,
+              );
+              return Card(
+                margin: const EdgeInsets.only(bottom: 10),
+                elevation: 0,
+                color: colors.surfaceContainerLow,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  side: BorderSide(
+                    color: colors.outlineVariant.withValues(alpha: 0.5),
+                  ),
+                ),
+                child: ListTile(
+                  onTap: () => item.song.hasClip && playableIdx >= 0
+                      ? onPlayQueue(playableFavorites, playableIdx)
+                      : onSelectSong(item.song, item.album),
+                  leading: ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: SizedBox(
+                      width: 64,
+                      height: 40,
+                      child: ClipThumbnailImage(
+                        url: item.song.thumbnailUrl,
+                        compact: true,
+                      ),
+                    ),
+                  ),
+                  title: Text(
+                    item.song.title(ar),
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  subtitle: Text(
+                    '${item.album.title(ar)} • ${item.displayYear}',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: colors.onSurfaceVariant,
+                    ),
+                  ),
+                  trailing: IconButton(
+                    tooltip: ar ? 'إزالة من المفضلة' : 'Remove favorite',
+                    onPressed: () => onToggleFavorite(item.song.id),
+                    icon: Icon(Icons.favorite_rounded, color: colors.error),
+                  ),
+                ),
+              );
+            },
           ),
-        );
-      },
+        ),
+      ],
     );
   }
 }
