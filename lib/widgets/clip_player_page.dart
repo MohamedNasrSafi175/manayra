@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import '../data/mounir_data.dart';
+import '../theme/app_theme.dart';
 
 class ClipPlayerPage extends StatefulWidget {
   const ClipPlayerPage({
@@ -177,8 +178,8 @@ class _ClipPlayerPageState extends State<ClipPlayerPage> {
                           isArabic: ar,
                         ),
                       if (_webViewSupported && _isLoading)
-                        const CircularProgressIndicator(
-                          color: Color(0xFFD97706),
+                        CircularProgressIndicator(
+                          color: colors.primary,
                         ),
                     ],
                   ),
@@ -233,7 +234,7 @@ class _ClipPlayerPageState extends State<ClipPlayerPage> {
                         isFav
                             ? Icons.favorite_rounded
                             : Icons.favorite_border_rounded,
-                        color: isFav ? colors.error : null,
+                        color: isFav ? context.palette.favoriteActive : null,
                       ),
                     ),
                     IconButton(
@@ -443,22 +444,20 @@ class ClipThumbnailImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ColorScheme colors = Theme.of(context).colorScheme;
+    final AppPalette palette = context.palette;
     final Widget fallback = Container(
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: <Color>[
-            colors.primaryContainer,
-            colors.secondaryContainer,
-          ],
+          colors: palette.heroGradient,
         ),
       ),
       child: Center(
         child: Icon(
           Icons.music_video_rounded,
           size: compact ? 22 : 42,
-          color: colors.onPrimaryContainer,
+          color: colors.primary.withValues(alpha: 0.8),
         ),
       ),
     );

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'data/mounir_data.dart';
+import 'theme/app_theme.dart';
 import 'widgets/clip_player_page.dart';
 
 void main() {
@@ -42,20 +43,10 @@ class _ManayraAppState extends State<ManayraApp> {
       debugShowCheckedModeBanner: false,
       title: _isArabic ? 'منايره' : 'Manayra',
       themeMode: _themeMode,
-      theme: ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFFD97706),
-          brightness: Brightness.light,
-        ),
-      ),
-      darkTheme: ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFFD97706),
-          brightness: Brightness.dark,
-        ),
-      ),
+      themeAnimationDuration: const Duration(milliseconds: 280),
+      themeAnimationCurve: Curves.easeOutCubic,
+      theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
       builder: (BuildContext context, Widget? child) {
         return Directionality(
           textDirection: _isArabic ? TextDirection.rtl : TextDirection.ltr,
@@ -79,7 +70,7 @@ class _BrandBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ColorScheme colors = Theme.of(context).colorScheme;
+    final AppPalette palette = context.palette;
     return Container(
       width: size,
       height: size,
@@ -87,17 +78,21 @@ class _BrandBadge extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: <Color>[
-            colors.primary,
-            colors.tertiary,
-          ],
+          colors: palette.brandGradient,
         ),
-        borderRadius: BorderRadius.circular(size * 0.32),
+        borderRadius: BorderRadius.circular(size * 0.3),
+        boxShadow: <BoxShadow>[
+          BoxShadow(
+            color: palette.brandShadow,
+            blurRadius: size * 0.28,
+            offset: Offset(0, size * 0.08),
+          ),
+        ],
       ),
       child: Icon(
         Icons.music_note_rounded,
-        size: size * 0.56,
-        color: colors.onPrimary,
+        size: size * 0.54,
+        color: const Color(0xFFFFFBF2),
       ),
     );
   }
@@ -295,7 +290,7 @@ class _ManayraHomePageState extends State<ManayraHomePage> {
                           isFav
                               ? Icons.favorite_rounded
                               : Icons.favorite_border_rounded,
-                          color: isFav ? colors.error : null,
+                          color: isFav ? context.palette.favoriteActive : null,
                         ),
                       ),
                     ],
@@ -516,41 +511,52 @@ class _ManayraHomePageState extends State<ManayraHomePage> {
           ],
         ),
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _selectedTab,
-        onDestinationSelected: (int idx) {
-          setState(() => _selectedTab = idx);
-        },
-        destinations: <NavigationDestination>[
-          NavigationDestination(
-            icon: const Icon(Icons.play_circle_outline_rounded),
-            selectedIcon: const Icon(Icons.play_circle_rounded),
-            label: ar ? 'الكليبات' : 'Clips',
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.library_music_outlined),
-            selectedIcon: const Icon(Icons.library_music_rounded),
-            label: ar ? 'الألبومات' : 'Albums',
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.auto_stories_outlined),
-            selectedIcon: const Icon(Icons.auto_stories_rounded),
-            label: ar ? 'السيرة' : 'Story',
-          ),
-          NavigationDestination(
-            icon: Badge(
-              isLabelVisible: _favoriteSongIds.isNotEmpty,
-              label: Text('${_favoriteSongIds.length}'),
-              child: const Icon(Icons.favorite_outline_rounded),
+      bottomNavigationBar: DecoratedBox(
+        decoration: BoxDecoration(
+          color: colors.surfaceContainer,
+          border: Border(
+            top: BorderSide(
+              color: colors.outlineVariant.withValues(alpha: 0.75),
+              width: 0.8,
             ),
-            selectedIcon: Badge(
-              isLabelVisible: _favoriteSongIds.isNotEmpty,
-              label: Text('${_favoriteSongIds.length}'),
-              child: const Icon(Icons.favorite_rounded),
-            ),
-            label: ar ? 'المفضلة' : 'Favorites',
           ),
-        ],
+        ),
+        child: NavigationBar(
+          selectedIndex: _selectedTab,
+          onDestinationSelected: (int idx) {
+            setState(() => _selectedTab = idx);
+          },
+          destinations: <NavigationDestination>[
+            NavigationDestination(
+              icon: const Icon(Icons.play_circle_outline_rounded),
+              selectedIcon: const Icon(Icons.play_circle_rounded),
+              label: ar ? 'الكليبات' : 'Clips',
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.library_music_outlined),
+              selectedIcon: const Icon(Icons.library_music_rounded),
+              label: ar ? 'الألبومات' : 'Albums',
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.auto_stories_outlined),
+              selectedIcon: const Icon(Icons.auto_stories_rounded),
+              label: ar ? 'السيرة' : 'Story',
+            ),
+            NavigationDestination(
+              icon: Badge(
+                isLabelVisible: _favoriteSongIds.isNotEmpty,
+                label: Text('${_favoriteSongIds.length}'),
+                child: const Icon(Icons.favorite_outline_rounded),
+              ),
+              selectedIcon: Badge(
+                isLabelVisible: _favoriteSongIds.isNotEmpty,
+                label: Text('${_favoriteSongIds.length}'),
+                child: const Icon(Icons.favorite_rounded),
+              ),
+              label: ar ? 'المفضلة' : 'Favorites',
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -574,18 +580,25 @@ class _MiniPlayerBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ColorScheme colors = Theme.of(context).colorScheme;
-    return Material(
-      color: colors.surfaceContainerHigh,
-      child: InkWell(
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          decoration: BoxDecoration(
-            border: Border(
-              top: BorderSide(color: colors.primary.withValues(alpha: 0.45)),
-            ),
+    final AppPalette palette = context.palette;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerHigh,
+        boxShadow: palette.miniPlayerShadow,
+        border: Border(
+          top: BorderSide(
+            color: colors.primary.withValues(alpha: 0.5),
+            width: 1.2,
           ),
-          child: Row(
+        ),
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            child: Row(
             children: <Widget>[
               ClipRRect(
                 borderRadius: BorderRadius.circular(8),
@@ -648,6 +661,7 @@ class _MiniPlayerBar extends StatelessWidget {
                 icon: const Icon(Icons.close_rounded, size: 18),
               ),
             ],
+            ),
           ),
         ),
       ),
@@ -721,6 +735,7 @@ class _ClipsTabState extends State<_ClipsTab> {
   Widget build(BuildContext context) {
     final bool ar = widget.isArabic;
     final ColorScheme colors = Theme.of(context).colorScheme;
+    final AppPalette palette = context.palette;
     final List<ClipEntry> clips = _filteredClips();
 
     return CustomScrollView(
@@ -730,16 +745,15 @@ class _ClipsTabState extends State<_ClipsTab> {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
             child: Container(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: palette.heroBorder),
+                boxShadow: palette.cardShadow,
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: <Color>[
-                    colors.primaryContainer,
-                    colors.secondaryContainer,
-                  ],
+                  colors: palette.heroGradient,
                 ),
               ),
               child: Row(
@@ -819,12 +833,6 @@ class _ClipsTabState extends State<_ClipsTab> {
                         icon: const Icon(Icons.clear_rounded),
                       )
                     : null,
-                filled: true,
-                fillColor: colors.surfaceContainerLow,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: BorderSide.none,
-                ),
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 14,
                   vertical: 10,
@@ -880,178 +888,198 @@ class _ClipsTabState extends State<_ClipsTab> {
                 );
                 final bool isActive = widget.activeSongId == entry.song.id;
 
-                return Card(
-                  margin: const EdgeInsets.only(bottom: 14),
-                  elevation: 0,
-                  color: colors.surfaceContainerLow,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(18),
-                    side: BorderSide(
-                      color: isActive
-                          ? colors.primary
-                          : colors.outlineVariant.withValues(alpha: 0.5),
-                      width: isActive ? 2 : 1,
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 14),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(18),
+                      boxShadow: isActive
+                          ? <BoxShadow>[
+                              BoxShadow(
+                                color: palette.activeGlow,
+                                blurRadius: 16,
+                                offset: const Offset(0, 4),
+                              ),
+                              ...palette.cardShadow,
+                            ]
+                          : palette.cardShadow,
                     ),
-                  ),
-                  clipBehavior: Clip.antiAlias,
-                  child: InkWell(
-                    onTap: () => widget.onPlayClip(clips, index),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        // Real clip thumbnail 16:9
-                        AspectRatio(
-                          aspectRatio: 16 / 9,
-                          child: Stack(
-                            fit: StackFit.expand,
-                            children: <Widget>[
-                              ClipThumbnailImage(url: entry.song.thumbnailUrl),
-                              DecoratedBox(
-                                decoration: BoxDecoration(
-                                  gradient: LinearGradient(
-                                    begin: Alignment.topCenter,
-                                    end: Alignment.bottomCenter,
-                                    colors: <Color>[
-                                      Colors.transparent,
-                                      Colors.black.withValues(alpha: 0.55),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              // Centered Play Overlay
-                              Center(
-                                child: Container(
-                                  width: 56,
-                                  height: 56,
+                    child: Card(
+                      margin: EdgeInsets.zero,
+                      elevation: 0,
+                    color: colors.surfaceContainerLow,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(18),
+                      side: BorderSide(
+                        color: isActive
+                            ? colors.primary
+                            : colors.outlineVariant.withValues(alpha: 0.85),
+                        width: isActive ? 1.8 : 0.9,
+                      ),
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      onTap: () => widget.onPlayClip(clips, index),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          // Real clip thumbnail 16:9
+                          AspectRatio(
+                            aspectRatio: 16 / 9,
+                            child: Stack(
+                              fit: StackFit.expand,
+                              children: <Widget>[
+                                ClipThumbnailImage(url: entry.song.thumbnailUrl),
+                                DecoratedBox(
                                   decoration: BoxDecoration(
-                                    color: Colors.black.withValues(alpha: 0.65),
-                                    shape: BoxShape.circle,
-                                    border: Border.all(
-                                      color: Colors.white.withValues(alpha: 0.9),
-                                      width: 2,
-                                    ),
-                                  ),
-                                  child: const Icon(
-                                    Icons.play_arrow_rounded,
-                                    color: Colors.white,
-                                    size: 34,
-                                  ),
-                                ),
-                              ),
-                              // Year badge
-                              Positioned(
-                                top: 10,
-                                left: ar ? 10 : null,
-                                right: ar ? null : 10,
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 10,
-                                    vertical: 4,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: Colors.black.withValues(alpha: 0.72),
-                                    borderRadius: BorderRadius.circular(999),
-                                  ),
-                                  child: Text(
-                                    entry.displayYear,
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w600,
+                                    gradient: LinearGradient(
+                                      begin: Alignment.topCenter,
+                                      end: Alignment.bottomCenter,
+                                      colors: palette.mediaScrim,
                                     ),
                                   ),
                                 ),
-                              ),
-                              if (isActive)
+                                // Centered Play Overlay
+                                Center(
+                                  child: Container(
+                                    width: 56,
+                                    height: 56,
+                                    decoration: BoxDecoration(
+                                      color: palette.mediaPlayBg,
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                        color: palette.mediaPlayBorder,
+                                        width: 1.8,
+                                      ),
+                                    ),
+                                    child: const Icon(
+                                      Icons.play_arrow_rounded,
+                                      color: Color(0xFFFAF8F4),
+                                      size: 34,
+                                    ),
+                                  ),
+                                ),
+                                // Year badge
                                 Positioned(
                                   top: 10,
-                                  right: ar ? 10 : null,
-                                  left: ar ? null : 10,
+                                  left: ar ? 10 : null,
+                                  right: ar ? null : 10,
                                   child: Container(
                                     padding: const EdgeInsets.symmetric(
                                       horizontal: 10,
                                       vertical: 4,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: colors.primary,
+                                      color: palette.mediaBadgeBg,
                                       borderRadius: BorderRadius.circular(999),
+                                      border: Border.all(
+                                        color: const Color(0x2EFFFFFF),
+                                        width: 0.7,
+                                      ),
                                     ),
                                     child: Text(
-                                      ar ? 'يعمل الآن' : 'Playing',
-                                      style: TextStyle(
-                                        color: colors.onPrimary,
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.bold,
+                                      entry.displayYear,
+                                      style: const TextStyle(
+                                        color: Color(0xFFFAF8F4),
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w600,
                                       ),
                                     ),
                                   ),
                                 ),
-                            ],
-                          ),
-                        ),
-                        // Card metadata
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(14, 10, 8, 10),
-                          child: Row(
-                            children: <Widget>[
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: <Widget>[
-                                    Text(
-                                      entry.song.title(ar),
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .titleMedium
-                                          ?.copyWith(
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                    ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      entry.album.title(ar),
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        color: colors.onSurfaceVariant,
+                                if (isActive)
+                                  Positioned(
+                                    top: 10,
+                                    right: ar ? 10 : null,
+                                    left: ar ? null : 10,
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                        vertical: 4,
                                       ),
-                                    ),
-                                    if (entry.song.channel != null)
-                                      Text(
-                                        entry.song.channel!,
+                                      decoration: BoxDecoration(
+                                        color: colors.primary,
+                                        borderRadius: BorderRadius.circular(999),
+                                      ),
+                                      child: Text(
+                                        ar ? 'يعمل الآن' : 'Playing',
                                         style: TextStyle(
+                                          color: colors.onPrimary,
                                           fontSize: 11,
-                                          color: colors.primary,
+                                          fontWeight: FontWeight.bold,
                                         ),
                                       ),
-                                  ],
-                                ),
-                              ),
-                              IconButton(
-                                tooltip: ar
-                                    ? (isFav
-                                        ? 'إزالة من المفضلة'
-                                        : 'إضافة للمفضلة')
-                                    : (isFav
-                                        ? 'Remove favorite'
-                                        : 'Add to favorites'),
-                                onPressed: () =>
-                                    widget.onToggleFavorite(entry.song.id),
-                                icon: Icon(
-                                  isFav
-                                      ? Icons.favorite_rounded
-                                      : Icons.favorite_border_rounded,
-                                  color: isFav
-                                      ? colors.error
-                                      : colors.onSurfaceVariant,
-                                ),
-                              ),
-                            ],
+                                    ),
+                                  ),
+                              ],
+                            ),
                           ),
-                        ),
-                      ],
+                          // Card metadata
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(14, 10, 8, 10),
+                            child: Row(
+                              children: <Widget>[
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: <Widget>[
+                                      Text(
+                                        entry.song.title(ar),
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .titleMedium
+                                            ?.copyWith(
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        entry.album.title(ar),
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: colors.onSurfaceVariant,
+                                        ),
+                                      ),
+                                      if (entry.song.channel != null)
+                                        Text(
+                                          entry.song.channel!,
+                                          style: TextStyle(
+                                            fontSize: 11,
+                                            color: colors.primary,
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                                IconButton(
+                                  tooltip: ar
+                                      ? (isFav
+                                          ? 'إزالة من المفضلة'
+                                          : 'إضافة للمفضلة')
+                                      : (isFav
+                                          ? 'Remove favorite'
+                                          : 'Add to favorites'),
+                                  onPressed: () =>
+                                      widget.onToggleFavorite(entry.song.id),
+                                  icon: Icon(
+                                    isFav
+                                        ? Icons.favorite_rounded
+                                        : Icons.favorite_border_rounded,
+                                    color: isFav
+                                        ? palette.favoriteActive
+                                        : colors.onSurfaceVariant,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                );
+                ),
+              );
               },
             ),
           ),
@@ -1154,12 +1182,6 @@ class _AlbumsTabState extends State<_AlbumsTab> {
                           icon: const Icon(Icons.clear_rounded),
                         )
                       : null,
-                  filled: true,
-                  fillColor: colors.surfaceContainerLow,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: BorderSide.none,
-                  ),
                   contentPadding: const EdgeInsets.symmetric(
                     horizontal: 14,
                     vertical: 12,
@@ -1334,7 +1356,7 @@ class _AlbumsTabState extends State<_AlbumsTab> {
                                         ? Icons.favorite_rounded
                                         : Icons.favorite_border_rounded,
                                     color: isFav
-                                        ? colors.error
+                                        ? context.palette.favoriteActive
                                         : colors.onSurfaceVariant,
                                     size: 20,
                                   ),
@@ -1395,6 +1417,7 @@ class _BiographyTabState extends State<_BiographyTab> {
   Widget build(BuildContext context) {
     final bool ar = widget.isArabic;
     final ColorScheme colors = Theme.of(context).colorScheme;
+    final AppPalette palette = context.palette;
     final List<BioChapter> chapters = kBioChapters
         .where(
           (BioChapter c) =>
@@ -1418,13 +1441,12 @@ class _BiographyTabState extends State<_BiographyTab> {
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: palette.bioBorder),
+            boxShadow: palette.cardShadow,
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: <Color>[
-                colors.primaryContainer,
-                colors.tertiaryContainer,
-              ],
+              colors: palette.bioGradient,
             ),
           ),
           child: Column(
@@ -1438,13 +1460,19 @@ class _BiographyTabState extends State<_BiographyTab> {
                   fontWeight: FontWeight.bold,
                 ),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
                 runSpacing: 6,
                 children: <Widget>[
                   Chip(
-                    avatar: const Icon(Icons.cake_outlined, size: 16),
+                    backgroundColor: palette.surfaceOverlay,
+                    side: BorderSide(color: palette.bioBorder),
+                    avatar: Icon(
+                      Icons.cake_outlined,
+                      size: 16,
+                      color: colors.primary,
+                    ),
                     label: Text(
                       ar ? '10 أكتوبر 1954' : 'Oct 10, 1954',
                       style: const TextStyle(fontSize: 12),
@@ -1452,7 +1480,13 @@ class _BiographyTabState extends State<_BiographyTab> {
                     visualDensity: VisualDensity.compact,
                   ),
                   Chip(
-                    avatar: const Icon(Icons.location_on_outlined, size: 16),
+                    backgroundColor: palette.surfaceOverlay,
+                    side: BorderSide(color: palette.bioBorder),
+                    avatar: Icon(
+                      Icons.location_on_outlined,
+                      size: 16,
+                      color: colors.secondary,
+                    ),
                     label: Text(
                       ar ? 'منشية النوبة، أسوان' : 'Manshiyat Al-Nuba, Aswan',
                       style: const TextStyle(fontSize: 12),
@@ -1460,7 +1494,13 @@ class _BiographyTabState extends State<_BiographyTab> {
                     visualDensity: VisualDensity.compact,
                   ),
                   Chip(
-                    avatar: const Icon(Icons.star_outline_rounded, size: 16),
+                    backgroundColor: palette.surfaceOverlay,
+                    side: BorderSide(color: palette.bioBorder),
+                    avatar: Icon(
+                      Icons.star_outline_rounded,
+                      size: 16,
+                      color: colors.tertiary,
+                    ),
                     label: Text(
                       ar ? 'الكينج • 21 ديسمبر 2026' : 'The King • Dec 21, 2026',
                       style: const TextStyle(fontSize: 12),
@@ -1809,7 +1849,10 @@ class _FavoritesTab extends StatelessWidget {
                   trailing: IconButton(
                     tooltip: ar ? 'إزالة من المفضلة' : 'Remove favorite',
                     onPressed: () => onToggleFavorite(item.song.id),
-                    icon: Icon(Icons.favorite_rounded, color: colors.error),
+                    icon: Icon(
+                      Icons.favorite_rounded,
+                      color: context.palette.favoriteActive,
+                    ),
                   ),
                 ),
               );
